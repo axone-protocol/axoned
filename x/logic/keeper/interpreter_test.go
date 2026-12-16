@@ -4,8 +4,10 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"io/fs"
 	"math"
+	"strings"
 	"testing"
 	"testing/fstest"
 
@@ -21,6 +23,23 @@ import (
 	"github.com/axone-protocol/axoned/v15/x/logic/types"
 	"github.com/axone-protocol/axoned/v15/x/logic/util"
 )
+
+func TestAskReportsVFSInitializationFailure(t *testing.T) {
+	key := storetypes.NewKVStoreKey(types.StoreKey)
+	ctx := testutil.DefaultContextWithDB(t, key, storetypes.NewTransientStoreKey("transient_test")).Ctx
+	cause := errors.New("VFS unavailable")
+	k := Keeper{
+		storeKey: key,
+		fsProvider: func(context.Context) (fs.FS, error) {
+			return nil, cause
+		},
+	}
+
+	answer, err := k.Ask(ctx, &types.QueryAskRequest{Query: "true."})
+	if answer != nil || !errors.Is(err, types.ErrInternal) || !strings.Contains(err.Error(), cause.Error()) {
+		t.Fatalf("expected VFS failure as an internal error with no answer; got %v, %v", answer, err)
+	}
+}
 
 func TestNewInterpreterBootstrapIsFree(t *testing.T) {
 	Convey("Given a keeper with a finite gas meter", t, func() {

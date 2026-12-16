@@ -1,6 +1,7 @@
 package meter
 
 import (
+	"context"
 	"errors"
 	"math"
 	"testing"
@@ -107,17 +108,40 @@ func TestVMMeter(t *testing.T) {
 }
 
 func TestTermCellQuota(t *testing.T) {
-	gasMeter := storetypes.NewInfiniteGasMeter()
-	budget := NewVMMeter(gasMeter, 1, 2, 1, nil)
-
 	Convey("A finite term-cell quota also applies to an unlimited gas meter", t, func() {
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		gasMeter := storetypes.NewInfiniteGasMeter()
+		budget := NewVMMeter(gasMeter, 1, 2, 1, cancel)
+
 		So(budget.Charge(engine.MeterTermCell, maxTermCells-1), ShouldBeNil)
 		So(budget.Charge(engine.MeterTermCell, 1), ShouldBeNil)
+		So(ctx.Err(), ShouldBeNil)
+
 		formal := budget.Charge(engine.MeterTermCell, 1)
 		So(matchesTerm(formal, engine.Atom("resource_error").Apply(engine.Atom("memory"))), ShouldBeTrue)
 		So(errors.Is(budget.Err(), types.ErrLimitExceeded), ShouldBeTrue)
+		So(errors.Is(ctx.Err(), context.Canceled), ShouldBeTrue)
+
+		So(matchesTerm(budget.Charge(engine.MeterInstruction, 1), formal), ShouldBeTrue)
 		So(gasMeter.GasConsumed(), ShouldEqual, 2*maxTermCells)
 	})
+}
+
+func TestVMMeterDoesNotConvertUnexpectedPanics(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	gasMeter := testutil.NewMockGasMeter(ctrl)
+	cause := errors.New("gas meter fault")
+	gasMeter.EXPECT().ConsumeGas(uint64(1), "Instruction").
+		Do(func(uint64, string) { panic(cause) })
+	budget := NewVMMeter(gasMeter, 1, 1, 1, nil)
+
+	defer func() {
+		if got, ok := recover().(error); !ok || !errors.Is(got, cause) {
+			t.Fatalf("expected original panic %v, got %v", cause, got)
+		}
+	}()
+	budget.Charge(engine.MeterInstruction, 1)
 }
 
 func matchesTerm(actual, expected engine.Term) bool {
