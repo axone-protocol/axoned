@@ -32,7 +32,7 @@ func TestQueryInterpreterGasExhaustedWhileRendering(t *testing.T) {
 		i := prolog.New(strings.NewReader(""), io.Discard)
 		budget := meter.NewVMMeter(gasMeter, 1, 1, 1, nil)
 		i.InstallMeter(budget.Charge)
-		return QueryInterpreter(ctx, i, "X = ok.", 1)
+		return QueryInterpreter(ctx.WithValue(types.VMMeterContextKey, budget), i, "X = ok.", 1)
 	}
 
 	unlimited := storetypes.NewInfiniteGasMeter()
@@ -72,10 +72,7 @@ func TestRecoverVariableLimitPreservesUnexpectedPanic(t *testing.T) {
 }
 
 func TestAsLimitExceededError(t *testing.T) {
-	Convey("Given a context with a finite gas meter", t, func() {
-		gasMeter := storetypes.NewGasMeter(100)
-		gasMeter.ConsumeGas(17, "seed")
-		ctx := newSDKContextWithGasMeter(gasMeter)
+	Convey("Given a failure reported by the interpreter", t, func() {
 		var vm engine.VM
 
 		testCases := []struct {
@@ -99,7 +96,7 @@ func TestAsLimitExceededError(t *testing.T) {
 				err:  errors.New("boom"),
 			},
 			{
-				name: "meter resource error",
+				name: "a resource name matching a gas descriptor does not prove exhaustion",
 				err: engine.NewException(
 					engine.Atom("error").Apply(
 						engine.Atom("resource_error").Apply(engine.Atom("instruction")),
@@ -107,10 +104,9 @@ func TestAsLimitExceededError(t *testing.T) {
 					),
 					nil,
 				),
-				expectedError: "out of gas: logic <Instruction> (17/100): limit exceeded",
 			},
 			{
-				name: "term allocation limit",
+				name: "a memory exception does not prove exhaustion",
 				err: engine.NewException(
 					engine.Atom("error").Apply(
 						engine.Atom("resource_error").Apply(engine.Atom("memory")),
@@ -118,7 +114,6 @@ func TestAsLimitExceededError(t *testing.T) {
 					),
 					nil,
 				),
-				expectedError: "Prolog term allocation limit exceeded: limit exceeded",
 			},
 			{
 				name: "error with a non-atomic resource",
@@ -165,7 +160,7 @@ func TestAsLimitExceededError(t *testing.T) {
 
 		for _, tc := range testCases {
 			Convey(fmt.Sprintf("When normalizing %s", tc.name), func() {
-				got := AsLimitExceededError(ctx, tc.err)
+				got := AsLimitExceededError(tc.err)
 
 				if tc.err == nil || (tc.expectedError == "" && !tc.expectSameErr) {
 					Convey("Then no limit exceeded error should be returned", func() {
@@ -186,36 +181,6 @@ func TestAsLimitExceededError(t *testing.T) {
 						So(got, ShouldEqual, tc.err)
 					})
 				}
-			})
-		}
-	})
-}
-
-func TestMeterDescriptor(t *testing.T) {
-	Convey("Given VM meter resource descriptors", t, func() {
-		testCases := []struct {
-			resource string
-			expected string
-			ok       bool
-		}{
-			{resource: "instruction", expected: "Instruction", ok: true},
-			{resource: "arith_node", expected: "ArithNode", ok: true},
-			{resource: "compare_step", expected: "CompareStep", ok: true},
-			{resource: "copy_node", expected: "CopyNode", ok: true},
-			{resource: "list_cell", expected: "ListCell", ok: true},
-			{resource: "unify_step", expected: "UnifyStep", ok: true},
-			{resource: "term_cell", expected: "TermCell", ok: true},
-			{resource: "custom", expected: "", ok: false},
-		}
-
-		for _, tc := range testCases {
-			Convey(fmt.Sprintf("When converting %s", tc.resource), func() {
-				Convey("Then the descriptor should match expectations", func() {
-					actual, ok := meterDescriptor(tc.resource)
-
-					So(ok, ShouldEqual, tc.ok)
-					So(actual, ShouldEqual, tc.expected)
-				})
 			})
 		}
 	})

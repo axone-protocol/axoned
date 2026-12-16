@@ -61,14 +61,14 @@ func (k Keeper) execute(
 
 	i, err := k.newInterpreter(ctx, params)
 	if err != nil {
-		if limitErr := util.AsLimitExceededError(ctx, err); limitErr != nil {
+		if limitErr := util.AsLimitExceededError(err); limitErr != nil {
 			return nil, limitErr
 		}
 		return nil, errorsmod.Wrapf(types.ErrInternal, "error creating interpreter: %v", err.Error())
 	}
 	defer i.cancel()
 	if err := i.compile(program); err != nil {
-		if limitErr := util.AsLimitExceededError(ctx, err); limitErr != nil {
+		if limitErr := util.AsLimitExceededError(err); limitErr != nil {
 			return nil, limitErr
 		}
 		return nil, errorsmod.Wrapf(types.ErrInvalidArgument, "error compiling query: %v", err.Error())
@@ -76,9 +76,6 @@ func (k Keeper) execute(
 
 	limit := calculateSolutionLimit(solutionsLimit, params.GetLimits().MaxResultCount)
 	answer, err := util.QueryInterpreter(i.ctx, i.Interpreter, query, limit)
-	if limitErr := i.budget.Err(); limitErr != nil {
-		return nil, limitErr
-	}
 	if err != nil {
 		return nil, err
 	}

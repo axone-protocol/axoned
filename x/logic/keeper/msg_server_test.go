@@ -208,6 +208,20 @@ func TestStoreProgram(t *testing.T) {
 			So(testCtx.Ctx.KVStore(key).Get(types.StoredProgramKey(id[:])), ShouldBeNil)
 		})
 
+		Convey("when a directive throws a Prolog memory exception without exhausting the quota", func() {
+			source := ":- throw(error(resource_error(memory), user))."
+			id := sha256.Sum256([]byte(source))
+			res, err := msgServer.StoreProgram(testCtx.Ctx, &types.MsgStoreProgram{
+				Publisher: publisherA,
+				Source:    source,
+			})
+
+			So(errors.Is(err, types.ErrInvalidArgument), ShouldBeTrue)
+			So(err.Error(), ShouldContainSubstring, "error(resource_error(memory),user)")
+			So(res, ShouldBeNil)
+			So(testCtx.Ctx.KVStore(key).Get(types.StoredProgramKey(id[:])), ShouldBeNil)
+		})
+
 		Convey("when the stored artifact bytes are invalid", func() {
 			testCtx.Ctx.KVStore(key).Set(types.StoredProgramKey(sourceHash[:]), []byte("invalid"))
 

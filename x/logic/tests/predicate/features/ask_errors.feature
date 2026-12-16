@@ -1,5 +1,5 @@
-Feature: Logic Ask rejects invalid source and exhausted budgets
-  A request-level error must not be returned as an ordinary Prolog result or leave a partial answer.
+Feature: Logic Ask distinguishes Prolog errors from request failures
+  An ordinary Prolog exception belongs to the answer; a request-level error never leaves a partial answer.
 
   Scenario: Reject an invalid token in the program before running the query
     Given the program:
@@ -98,6 +98,69 @@ Feature: Logic Ask rejects invalid source and exhausted budgets
       """
     When the query is attempted
     Then the query is rejected with limit exceeded: "out of gas: logic <TermCell>"
+
+  Scenario Outline: An exception thrown by the program does not discard earlier solutions
+    Given the program:
+      """ prolog
+      p(ok).
+      p(_) :- throw(error(resource_error(<resource>), user)).
+      """
+    And the query:
+      """ prolog
+      p(X).
+      """
+    When the query is run (limited to 2 solutions)
+    Then the logical answer we get is:
+      """ yaml
+      answer:
+        has_more: false
+        variables: ["X"]
+        results:
+        - substitutions:
+          - variable: X
+            expression: "ok"
+        - error: "error(resource_error(<resource>),user)"
+      """
+    Examples:
+      | resource    |
+      | memory      |
+      | term_cell   |
+      | instruction |
+
+  Scenario: A program-thrown memory exception after the requested solution is look-ahead
+    Given the program:
+      """ prolog
+      p(ok).
+      p(_) :- throw(error(resource_error(memory), user)).
+      """
+    And the query:
+      """ prolog
+      p(X).
+      """
+    When the query is run (limited to 1 solutions)
+    Then the logical answer we get is:
+      """ yaml
+      answer:
+        has_more: true
+        variables: ["X"]
+        results:
+        - substitutions:
+          - variable: X
+            expression: "ok"
+      """
+
+  Scenario: Real term-cell exhaustion during look-ahead fails the whole request
+    Given the program:
+      """ prolog
+      p(ok).
+      p(X) :- length(X, 1000001).
+      """
+    And the query:
+      """ prolog
+      p(X).
+      """
+    When the query is attempted (limited to 1 solutions)
+    Then the query is rejected with limit exceeded: "Prolog term-cell quota"
 
   Scenario: Prolog catch cannot turn an exhausted term-cell quota into success
     Given the query:

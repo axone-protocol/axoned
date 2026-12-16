@@ -19,7 +19,7 @@ func (k Keeper) validateProgram(ctx context.Context, params types.Params, source
 
 	i, err := k.newInterpreter(ctx, params)
 	if err != nil {
-		if limitErr := util.AsLimitExceededError(ctx, err); limitErr != nil {
+		if limitErr := util.AsLimitExceededError(err); limitErr != nil {
 			return limitErr
 		}
 
@@ -28,7 +28,7 @@ func (k Keeper) validateProgram(ctx context.Context, params types.Params, source
 
 	defer i.cancel()
 	if err := i.compile(source); err != nil {
-		if limitErr := util.AsLimitExceededError(ctx, err); limitErr != nil {
+		if limitErr := util.AsLimitExceededError(err); limitErr != nil {
 			return limitErr
 		}
 

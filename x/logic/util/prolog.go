@@ -30,7 +30,7 @@ func QueryInterpreter(
 	p := engine.NewParser(&i.VM, strings.NewReader(query))
 	t, err := p.Term()
 	if err != nil {
-		if limitErr := AsLimitExceededError(ctx, err); limitErr != nil {
+		if limitErr := queryLimitError(ctx, err); limitErr != nil {
 			return nil, limitErr
 		}
 		return nil, errorsmod.Wrapf(types.ErrInvalidArgument, "error executing query: %v", err.Error())
@@ -47,14 +47,14 @@ func QueryInterpreter(
 		return engine.Bool(count > solutionsLimit)
 	}, env).Force(ctx)
 
-	if limitErr := AsLimitExceededError(ctx, callErr); limitErr != nil {
+	if limitErr := queryLimitError(ctx, callErr); limitErr != nil {
 		return nil, limitErr
 	}
 
 	vars := parsedVarsToVars(p.Vars)
 	results, err := envsToResults(ctx, envs, p.Vars, i)
 	if err != nil {
-		if limitErr := AsLimitExceededError(ctx, err); limitErr != nil {
+		if limitErr := queryLimitError(ctx, err); limitErr != nil {
 			return nil, limitErr
 		}
 		return nil, errorsmod.Wrapf(types.ErrInvalidArgument, "error executing query: %v", err.Error())
@@ -77,6 +77,15 @@ func QueryInterpreter(
 		Variables: vars,
 		Results:   results,
 	}, nil
+}
+
+func queryLimitError(ctx context.Context, err error) error {
+	if budget, ok := ctx.Value(types.VMMeterContextKey).(*meter.VMMeter); ok {
+		if limitErr := budget.Err(); limitErr != nil {
+			return limitErr
+		}
+	}
+	return AsLimitExceededError(err)
 }
 
 func queryGasError(ctx context.Context, callErr error) error {
@@ -150,11 +159,8 @@ func RecoverVariableLimit(err *error) {
 	}
 }
 
-// AsLimitExceededError rewrites VM metering exceptions into module limit exceeded errors.
-func AsLimitExceededError(ctx context.Context, err error) error {
-	if err == nil {
-		return nil
-	}
+// AsLimitExceededError preserves module limit errors and normalizes legacy VM panic exceptions.
+func AsLimitExceededError(err error) error {
 	if errors.Is(err, types.ErrLimitExceeded) {
 		return err
 	}
@@ -164,55 +170,17 @@ func AsLimitExceededError(ctx context.Context, err error) error {
 		return nil
 	}
 
+	// Prolog can throw resource_error/1 itself. Only the host meter can report an actual metering refusal.
 	term, ok := ex.Term().(engine.Compound)
-	if !ok || term.Functor() != engine.Atom("error") {
+	if !ok || term.Functor() != engine.Atom("error") || term.Arity() != 1 {
 		return nil
 	}
-	switch term.Arity() {
-	case 1:
-		if message, ok := exceptionArgument(term.Arg(0), engine.AtomPanicError); ok {
-			return errorsmod.Wrap(types.ErrLimitExceeded, message)
-		}
-	case 2:
-		if resource, ok := exceptionArgument(term.Arg(0), engine.Atom("resource_error")); ok {
-			if resource == "memory" {
-				return errorsmod.Wrap(types.ErrLimitExceeded, "Prolog term allocation limit exceeded")
-			}
-			if descriptor, ok := meterDescriptor(resource); ok {
-				return meter.OutOfGasError(sdk.UnwrapSDKContext(ctx).GasMeter(), descriptor)
-			}
-		}
+	panicTerm, ok := term.Arg(0).(engine.Compound)
+	if !ok || panicTerm.Functor() != engine.AtomPanicError || panicTerm.Arity() != 1 {
+		return nil
 	}
-
+	if message, ok := panicTerm.Arg(0).(engine.Atom); ok {
+		return errorsmod.Wrap(types.ErrLimitExceeded, message.String())
+	}
 	return nil
-}
-
-func exceptionArgument(term engine.Term, functor engine.Atom) (string, bool) {
-	compound, ok := term.(engine.Compound)
-	if !ok || compound.Functor() != functor || compound.Arity() != 1 {
-		return "", false
-	}
-	arg, ok := compound.Arg(0).(engine.Atom)
-	return arg.String(), ok
-}
-
-func meterDescriptor(resource string) (string, bool) {
-	switch strings.ToLower(resource) {
-	case "instruction":
-		return "Instruction", true
-	case "arith_node":
-		return "ArithNode", true
-	case "compare_step":
-		return "CompareStep", true
-	case "copy_node":
-		return "CopyNode", true
-	case "list_cell":
-		return "ListCell", true
-	case "unify_step":
-		return "UnifyStep", true
-	case "term_cell":
-		return "TermCell", true
-	default:
-		return "", false
-	}
 }
