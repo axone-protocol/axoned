@@ -68,7 +68,7 @@ open(Path, read, _, []).
 
 ```  yaml
 height: 42
-gas_used: 6864
+gas_used: 8284
 answer:
   has_more: false
   variables: ["Path"]
@@ -104,7 +104,7 @@ read_height('/v1/run/header/height', Height).
 
 ```  yaml
 height: 42
-gas_used: 4100
+gas_used: 4168
 answer:
   has_more: false
   variables: ["Height"]
@@ -161,7 +161,7 @@ wasm_roundtrip('axone15ekvz3qdter33mdnk98v8whv5qdr53yusksnfgc08xd26fpdn3tsrhsdrk
 
 ```  yaml
 height: 42
-gas_used: 5641
+gas_used: 6572
 answer:
   has_more: false
   variables: ["ResponseBytes"]
@@ -188,7 +188,7 @@ open('foo:bar', read, Stream, []).
 
 ```  yaml
 height: 42
-gas_used: 3935
+gas_used: 3959
 answer:
   has_more: false
   variables: ["Stream"]
@@ -213,7 +213,7 @@ open('/v1/run/header/height', write, Stream, []).
 
 ```  yaml
 height: 42
-gas_used: 3950
+gas_used: 3975
 answer:
   has_more: false
   variables: ["Stream"]
@@ -238,7 +238,7 @@ open('/v1/run/header/height', append, Stream, []).
 
 ```  yaml
 height: 42
-gas_used: 3951
+gas_used: 3976
 answer:
   has_more: false
   variables: ["Stream"]
@@ -263,7 +263,7 @@ open('/v1/run/header/height', read, Stream, [non_existing_option]).
 
 ```  yaml
 height: 42
-gas_used: 3971
+gas_used: 3998
 answer:
   has_more: false
   variables: ["Stream"]

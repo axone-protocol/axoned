@@ -6,8 +6,8 @@ import (
 	"io"
 	"io/fs"
 
-	"github.com/axone-protocol/prolog/v3"
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4"
+	"github.com/axone-protocol/prolog/v4/engine"
 )
 
 // Option is a function that configures an Interpreter.
@@ -52,7 +52,7 @@ func WithBootstrap(ctx goctx.Context, bootstrap string) Option {
 // WithUserOutputWriter configures the interpreter to use the specified writer for user output.
 func WithUserOutputWriter(w io.Writer) Option {
 	return func(i *prolog.Interpreter) error {
-		i.SetUserOutput(engine.NewOutputTextStream(w))
+		i.SetUserOutput(i.NewOutputTextStream(w))
 
 		return nil
 	}

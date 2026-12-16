@@ -8,7 +8,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 
 	. "github.com/smartystreets/goconvey/convey"
 )
@@ -81,7 +81,7 @@ func TestJSONCodecDecode(t *testing.T) {
 		codec := &jsonCodec{}
 		for _, tc := range testCases {
 			Convey(tc.name, func() {
-				So(renderTerm(t, codec.Decode(tc.payload)), ShouldEqual, tc.expected)
+				So(renderTerm(t, codec.Decode(tc.payload, nil)), ShouldEqual, tc.expected)
 			})
 		}
 	})
@@ -144,7 +144,7 @@ func TestJSONCodecEncode(t *testing.T) {
 		codec := &jsonCodec{}
 		for _, tc := range testCases {
 			Convey(tc.name, func() {
-				So(renderTerm(t, codec.Encode(tc.payload)), ShouldEqual, tc.expected)
+				So(renderTerm(t, codec.Encode(tc.payload, nil)), ShouldEqual, tc.expected)
 			})
 		}
 	})
@@ -192,7 +192,7 @@ func TestJSONCodecNumberRoundTrip(t *testing.T) {
 				So(err, ShouldBeNil)
 
 				var buf bytes.Buffer
-				err = encodeTermToJSON(term, &buf, engine.NewEnv())
+				err = encodeTermToJSON(term, &buf, nil)
 				So(err, ShouldBeNil)
 				So(buf.String(), ShouldEqual, tc.expected)
 			})
@@ -261,10 +261,10 @@ func TestJSONCodecEncodeWriterErrors(t *testing.T) {
 	Convey("Given JSON encoder writer failures", t, func() {
 		for _, tc := range testCases {
 			Convey(tc.name, func() {
-				term, err := parseCodecTerm([]byte(tc.termSource))
+				term, env, err := parseCodecTerm([]byte(tc.termSource), nil)
 				So(err, ShouldBeNil)
 
-				err = encodeTermToJSON(term, &failAtWriter{failAt: tc.failAt, err: io.ErrClosedPipe}, engine.NewEnv())
+				err = encodeTermToJSON(term, &failAtWriter{failAt: tc.failAt, err: io.ErrClosedPipe}, env)
 				So(err, ShouldEqual, io.ErrClosedPipe)
 			})
 		}
@@ -311,7 +311,7 @@ func TestJSONMarshalToStreamErrors(t *testing.T) {
 	Convey("Given JSON marshaling to a stream", t, func() {
 		Convey("when Go JSON rejects the value", func() {
 			var buf bytes.Buffer
-			err := marshalToJSONStream(math.Inf(1), engine.NewAtom("inf"), &buf, engine.NewEnv())
+			err := marshalToJSONStream(math.Inf(1), engine.NewAtom("inf"), &buf, nil)
 			So(err, ShouldNotBeNil)
 		})
 	})
@@ -321,7 +321,7 @@ func TestJSONEncodeTermValidation(t *testing.T) {
 	Convey("Given JSON term validation", t, func() {
 		Convey("when an unsupported term implementation is encoded", func() {
 			var buf bytes.Buffer
-			err := encodeTermToJSON(unknownTerm{}, &buf, engine.NewEnv())
+			err := encodeTermToJSON(unknownTerm{}, &buf, nil)
 			So(renderTerm(t, exceptionFormal(err)), ShouldEqual, "type_error(json,unknown).\n")
 		})
 	})

@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 	"github.com/samber/lo"
 
 	"github.com/axone-protocol/axoned/v15/x/logic/prolog"
@@ -51,7 +51,7 @@ func (c *jsonCodec) Name() string {
 	return codecNameJSON
 }
 
-func (c *jsonCodec) Decode(payload []byte) engine.Term {
+func (c *jsonCodec) Decode(payload []byte, _ engine.MeterFunc) engine.Term {
 	decoder := json.NewDecoder(bytes.NewReader(payload))
 	decoder.UseNumber()
 	decoded, err := decodeJSONToTerm(decoder)
@@ -67,14 +67,14 @@ func (c *jsonCodec) Decode(payload []byte) engine.Term {
 	return atomOK.Apply(decoded)
 }
 
-func (c *jsonCodec) Encode(payload []byte) engine.Term {
-	term, err := parseCodecTerm(payload)
+func (c *jsonCodec) Encode(payload []byte, charge engine.MeterFunc) engine.Term {
+	term, env, err := parseCodecTerm(payload, charge)
 	if err != nil {
 		return prolog.AtomError.Apply(atomSyntaxError.Apply(atomPrologSyntax.Apply(atomMalformedTerm)))
 	}
 
 	var buf bytes.Buffer
-	if err := encodeTermToJSON(term, &buf, engine.NewEnv()); err != nil {
+	if err := encodeTermToJSON(term, &buf, env); err != nil {
 		return prolog.AtomError.Apply(exceptionFormal(err))
 	}
 

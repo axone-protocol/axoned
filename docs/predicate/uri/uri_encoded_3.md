@@ -54,7 +54,7 @@ uri_encoded(path, Decoded, foo).
 
 ```  yaml
 height: 42
-gas_used: 6235
+gas_used: 10904
 answer:
   has_more: false
   variables: ["Decoded"]
@@ -82,7 +82,7 @@ uri_encoded(query_value, 'foo bar', Encoded).
 
 ```  yaml
 height: 42
-gas_used: 6337
+gas_used: 10551
 answer:
   has_more: false
   variables: ["Encoded"]

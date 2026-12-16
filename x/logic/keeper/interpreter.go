@@ -6,7 +6,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/axone-protocol/prolog/v3"
+	"github.com/axone-protocol/prolog/v4"
 
 	errorsmod "cosmossdk.io/errors"
 
@@ -27,6 +27,23 @@ type writerStringer interface {
 	fmt.Stringer
 }
 
+type invocation struct {
+	*prolog.Interpreter
+	output fmt.Stringer
+	budget *meter.VMMeter
+	ctx    context.Context
+	cancel context.CancelFunc
+}
+
+func (i *invocation) compile(program string) (err error) {
+	defer util.RecoverVariableLimit(&err)
+	err = i.ExecContext(i.ctx, program)
+	if limitErr := i.budget.Err(); limitErr != nil {
+		return limitErr
+	}
+	return err
+}
+
 func (k Keeper) enhanceContext(ctx context.Context) context.Context {
 	return sdk.UnwrapSDKContext(ctx).
 		WithValue(types.InterfaceRegistryContextKey, k.interfaceRegistry).
@@ -42,21 +59,26 @@ func (k Keeper) execute(
 	ctx = k.enhanceContext(ctx)
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
 
-	i, userOutput, err := k.newInterpreter(ctx, params)
+	i, err := k.newInterpreter(ctx, params)
 	if err != nil {
 		if limitErr := util.AsLimitExceededError(ctx, err); limitErr != nil {
 			return nil, limitErr
 		}
 		return nil, errorsmod.Wrapf(types.ErrInternal, "error creating interpreter: %v", err.Error())
 	}
-	if err := i.ExecContext(ctx, program); err != nil {
+	defer i.cancel()
+	if err := i.compile(program); err != nil {
 		if limitErr := util.AsLimitExceededError(ctx, err); limitErr != nil {
 			return nil, limitErr
 		}
 		return nil, errorsmod.Wrapf(types.ErrInvalidArgument, "error compiling query: %v", err.Error())
 	}
 
-	answer, err := k.queryInterpreter(ctx, i, query, calculateSolutionLimit(solutionsLimit, params.GetLimits().MaxResultCount))
+	limit := calculateSolutionLimit(solutionsLimit, params.GetLimits().MaxResultCount)
+	answer, err := util.QueryInterpreter(i.ctx, i.Interpreter, query, limit)
+	if limitErr := i.budget.Err(); limitErr != nil {
+		return nil, limitErr
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -65,29 +87,26 @@ func (k Keeper) execute(
 		Height:     uint64(prolog2.ResolveHeaderInfo(sdkCtx).Height), //nolint:gosec // disable G115
 		GasUsed:    sdkCtx.GasMeter().GasConsumed(),
 		Answer:     answer,
-		UserOutput: userOutput.String(),
+		UserOutput: i.output.String(),
 	}, nil
 }
 
-// queryInterpreter executes the given query on the given interpreter and returns the answer.
-func (k Keeper) queryInterpreter(
-	ctx context.Context, i *prolog.Interpreter, query string, solutionsLimit uint64,
-) (*types.Answer, error) {
-	return util.QueryInterpreter(ctx, i, query, solutionsLimit)
-}
-
-// newInterpreter creates a new interpreter properly configured.
-func (k Keeper) newInterpreter(ctx context.Context, params types.Params) (*prolog.Interpreter, fmt.Stringer, error) {
+// newInterpreter creates a fresh VM and a budget shared with the invocation's VFS.
+func (k Keeper) newInterpreter(ctx context.Context, params types.Params) (*invocation, error) {
 	var loadedSourcesInterpreter *prolog.Interpreter
-	sdkctx := sdk.UnwrapSDKContext(ctx).
-		WithValue(types.IOCoeffContextKey, params.GetGasPolicy().IoCoeff).
+	sdkctx := sdk.UnwrapSDKContext(ctx)
+	runCtx, cancel := context.WithCancel(sdkctx.Context())
+	policy := params.GetGasPolicy()
+	budget := meter.NewVMMeter(sdkctx.GasMeter(), policy.ComputeCoeff, policy.MemoryCoeff, policy.UnifyCoeff, cancel)
+	ctx = sdkctx.WithContext(runCtx).
+		WithValue(types.IOCoeffContextKey, policy.IoCoeff).
+		WithValue(types.VMMeterContextKey, budget).
 		WithValue(types.SourceFilesProviderContextKey, logicsource.FilesProvider(func() []string {
 			if loadedSourcesInterpreter == nil {
 				return nil
 			}
 			return loadedSourcesInterpreter.LoadedSources()
 		}))
-	ctx = sdkctx
 
 	var userOutputBuffer writerStringer
 	limits := params.GetLimits()
@@ -99,7 +118,8 @@ func (k Keeper) newInterpreter(ctx context.Context, params types.Params) (*prolo
 
 	fsProvider, err := k.fsProvider(ctx)
 	if err != nil {
-		return nil, nil, errorsmod.Wrapf(types.ErrInternal, "error getting filesystem: %v", err.Error())
+		cancel()
+		return nil, errorsmod.Wrapf(types.ErrInternal, "error getting filesystem: %v", err.Error())
 	}
 
 	options := []interpreter.Option{
@@ -107,23 +127,20 @@ func (k Keeper) newInterpreter(ctx context.Context, params types.Params) (*prolo
 		interpreter.WithPredicates(ctx, interpreter.RegistryNames),
 		// Bootstrap is part of the kernel space and must not affect user-space gas accounting.
 		interpreter.WithBootstrap(ctx, bootstrap.Bootstrap()),
-		interpreter.WithMeter(
-			meter.NewVMMeter(
-				sdkctx.GasMeter(),
-				params.GetGasPolicy().ComputeCoeff,
-				params.GetGasPolicy().MemoryCoeff,
-				params.GetGasPolicy().UnifyCoeff,
-			),
-		),
+		interpreter.WithMeter(budget.Charge),
 		interpreter.WithFS(fsProvider),
 		interpreter.WithUserOutputWriter(userOutputBuffer),
 		interpreter.WithMaxVariables(limits.MaxVariables),
 	}
 
 	i, err := interpreter.New(options...)
+	if err != nil {
+		cancel()
+		return nil, err
+	}
 	loadedSourcesInterpreter = i
 
-	return i, userOutputBuffer, err
+	return &invocation{Interpreter: i, output: userOutputBuffer, budget: budget, ctx: ctx, cancel: cancel}, nil
 }
 
 // calculateSolutionLimit returns the final number of solutions to be returned based on the given number of solutions and the

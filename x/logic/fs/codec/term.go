@@ -6,19 +6,21 @@ import (
 	"io"
 	"strings"
 
-	goprolog "github.com/axone-protocol/prolog/v3"
-	"github.com/axone-protocol/prolog/v3/engine"
+	goprolog "github.com/axone-protocol/prolog/v4"
+	"github.com/axone-protocol/prolog/v4/engine"
 )
 
-func parseCodecTerm(payload []byte) (engine.Term, error) {
+func parseCodecTerm(payload []byte, charge engine.MeterFunc) (engine.Term, *engine.Env, error) {
 	interpreter := goprolog.New(strings.NewReader(""), io.Discard)
+	// Keep the codec dialect independent of user-defined operators and flags.
+	interpreter.InstallMeter(charge)
 	parser := engine.NewParser(&interpreter.VM, bytes.NewReader(payload))
 	term, err := parser.Term()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if parser.More() {
-		return nil, fmt.Errorf("unexpected trailing term")
+		return nil, nil, fmt.Errorf("unexpected trailing term")
 	}
-	return term, nil
+	return term, interpreter.NewEnv(), nil
 }

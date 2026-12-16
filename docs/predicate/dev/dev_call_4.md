@@ -119,7 +119,7 @@ echo([0,1,2,255], Echoed).
 
 ```  yaml
 height: 42
-gas_used: 6589
+gas_used: 9602
 answer:
   has_more: false
   variables: ["Echoed"]
@@ -182,7 +182,7 @@ catch(
 
 ```  yaml
 height: 42
-gas_used: 5028
+gas_used: 7162
 answer:
   has_more: false
   results:
@@ -244,7 +244,7 @@ catch(
 
 ```  yaml
 height: 42
-gas_used: 7046
+gas_used: 10297
 answer:
   has_more: false
   results:
@@ -303,7 +303,7 @@ echo_partial(Result).
 
 ```  yaml
 height: 42
-gas_used: 6122
+gas_used: 8804
 answer:
   has_more: false
   variables: ["Result"]

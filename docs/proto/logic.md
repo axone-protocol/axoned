@@ -253,6 +253,10 @@ The module is intentionally constrained. The main parameters users should unders
 Those limits exist because Prolog evaluation may involve recursion, unification, backtracking, file I/O through the
 VFS, and device interactions. Users should expect the module to reject overly large or overly expensive evaluations.
 
+Each `Ask` or `StoreProgram` validation can reserve at most 1,000,000 logical Prolog term cells, even when the SDK gas
+meter is unlimited. Parsing, compilation, and evaluation share the quota. It is not a limit on process memory,
+and backtracking does not refund reservations.
+
 ## Gas and Metering
 
 Even though `Ask` is a query, execution is still metered.
@@ -340,7 +344,7 @@ GasPolicy defines the coefficients used to translate VM metering units into SDK 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
 | `compute_coeff` | [uint64](#uint64) |  | compute_coeff applies to Instruction, ArithNode, and CompareStep VM meter kinds. If set to 0, the value considered is 1. |
-| `memory_coeff` | [uint64](#uint64) |  | memory_coeff applies to CopyNode and ListCell VM meter kinds. If set to 0, the value considered is 1. |
+| `memory_coeff` | [uint64](#uint64) |  | memory_coeff applies to CopyNode, ListCell, and TermCell VM meter kinds. If set to 0, the value considered is 1. |
 | `unify_coeff` | [uint64](#uint64) |  | unify_coeff applies to UnifyStep VM meter kind. If set to 0, the value considered is 1. |
 | `io_coeff` | [uint64](#uint64) |  | io_coeff applies to the total size in bytes of the user-supplied program and query sources, and to codec device I/O buffered by the VFS. If set to 0, the value considered is 1. |
 
@@ -355,7 +359,7 @@ Limits defines the limits of the logic module.
 | `max_size` | [uint64](#uint64) |  | max_size specifies the maximum total size, in bytes, accepted for the user-supplied program and query sources. A value of 0 means that there is no limit on the total source size. |
 | `max_result_count` | [uint64](#uint64) |  | max_result_count specifies the maximum number of results that can be requested for a query. A value of 0 means that there is no limit on the number of results. |
 | `max_user_output_size` | [uint64](#uint64) |  | max_user_output_size specifies the maximum number of bytes to keep in the user output. If the user output exceeds this size, the interpreter will overwrite the oldest bytes with the new ones to keep the size constant. A value of 0 means the user output is disabled. |
-| `max_variables` | [uint64](#uint64) |  | max_variables specifies the maximum number of variables that can be create by the interpreter. A value of 0 means that there is no limit on the number of variables. |
+| `max_variables` | [uint64](#uint64) |  | max_variables specifies the maximum number of variables the interpreter can allocate, including during bootstrap. A value of 0 means that there is no limit on the number of variables. |
 
 <a name="logic.v1beta3.Params"></a>
 

@@ -5,14 +5,15 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 
 	. "github.com/smartystreets/goconvey/convey"
 )
 
 func TestForEach(t *testing.T) {
 	Convey("Given test cases", t, func(c C) {
-		env := engine.NewEnv()
+		var vm engine.VM
+		env := vm.NewEnv()
 		cases := []struct {
 			description string
 			list        engine.Term

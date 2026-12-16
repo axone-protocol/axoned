@@ -45,7 +45,11 @@ func TestNewInterpreterBootstrapIsFree(t *testing.T) {
 		)
 
 		Convey("When creating a new interpreter", func() {
-			interpreter, _, err := logicKeeper.newInterpreter(testCtx.Ctx, types.DefaultParams())
+			interpreter, err := logicKeeper.newInterpreter(testCtx.Ctx, types.DefaultParams())
+
+			if err == nil {
+				defer interpreter.cancel()
+			}
 
 			Convey("Then the kernel bootstrap should not consume gas", func() {
 				So(err, ShouldBeNil)
@@ -59,7 +63,7 @@ func TestNewInterpreterBootstrapIsFree(t *testing.T) {
 				}
 
 				err = interpreter.ExecContext(testCtx.Ctx, "foo.")
-				_, queryErr := util.QueryInterpreter(testCtx.Ctx, interpreter, "foo.", 1)
+				_, queryErr := util.QueryInterpreter(testCtx.Ctx, interpreter.Interpreter, "foo.", 1)
 
 				Convey("Then gas should be consumed", func() {
 					So(err, ShouldBeNil)
@@ -165,12 +169,13 @@ func TestNewInterpreterConsultsPublishedUserProgram(t *testing.T) {
 		So(err, ShouldBeNil)
 
 		Convey("when consulting it from the user-scoped path", func() {
-			interpreter, _, err := logicKeeper.newInterpreter(testCtx.Ctx, types.DefaultParams())
+			interpreter, err := logicKeeper.newInterpreter(testCtx.Ctx, types.DefaultParams())
 			So(err, ShouldBeNil)
 
+			defer interpreter.cancel()
 			path := "/v1/var/lib/logic/users/" + publisher.String() + "/programs/" + hex.EncodeToString(programID[:]) + ".pl"
 			err = interpreter.ExecContext(testCtx.Ctx, ":- consult('"+path+"').")
-			answer, queryErr := util.QueryInterpreter(testCtx.Ctx, interpreter, "published_fact(Who).", 1)
+			answer, queryErr := util.QueryInterpreter(testCtx.Ctx, interpreter.Interpreter, "published_fact(Who).", 1)
 
 			Convey("then the consulted predicates should be available", func() {
 				So(err, ShouldBeNil)

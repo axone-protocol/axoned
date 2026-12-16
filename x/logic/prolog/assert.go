@@ -3,7 +3,7 @@ package prolog
 import (
 	"unicode/utf8"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 )
 
 // IsList returns true if the given term is a list.

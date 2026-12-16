@@ -18,7 +18,7 @@ Feature: foldl/6
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4307
+      gas_used: 5445
       answer:
         has_more: false
         variables: ["Result"]
@@ -44,7 +44,7 @@ Feature: foldl/6
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4062
+      gas_used: 5054
       answer:
         has_more: false
         variables: ["Result"]
@@ -70,7 +70,7 @@ Feature: foldl/6
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4283
+      gas_used: 5424
       answer:
         has_more: false
         variables: ["Triples"]

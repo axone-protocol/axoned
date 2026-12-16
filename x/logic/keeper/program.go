@@ -17,7 +17,7 @@ func (k Keeper) validateProgram(ctx context.Context, params types.Params, source
 	sdkCtx := sdk.UnwrapSDKContext(ctx)
 	consumeIOGas(sdkCtx.GasMeter(), uint64(len(source)), params.GasPolicy.IoCoeff)
 
-	i, _, err := k.newInterpreter(ctx, params)
+	i, err := k.newInterpreter(ctx, params)
 	if err != nil {
 		if limitErr := util.AsLimitExceededError(ctx, err); limitErr != nil {
 			return limitErr
@@ -26,7 +26,8 @@ func (k Keeper) validateProgram(ctx context.Context, params types.Params, source
 		return errorsmod.Wrapf(types.ErrInternal, "error creating interpreter: %v", err.Error())
 	}
 
-	if err := i.ExecContext(ctx, source); err != nil {
+	defer i.cancel()
+	if err := i.compile(source); err != nil {
 		if limitErr := util.AsLimitExceededError(ctx, err); limitErr != nil {
 			return limitErr
 		}

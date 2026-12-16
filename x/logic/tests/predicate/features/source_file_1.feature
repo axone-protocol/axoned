@@ -14,7 +14,7 @@ Feature: source_file/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4301
+      gas_used: 4732
       answer:
         has_more: false
         variables:
@@ -33,7 +33,7 @@ Feature: source_file/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4215
+      gas_used: 4606
       answer:
         has_more: false
         variables: ["File"]
@@ -53,7 +53,7 @@ Feature: source_file/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4227
+      gas_used: 4452
       answer:
         has_more: false
         variables:
@@ -70,7 +70,7 @@ Feature: source_file/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4086
+      gas_used: 4210
       answer:
         has_more: false
         results:

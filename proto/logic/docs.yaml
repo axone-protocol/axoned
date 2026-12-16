@@ -249,6 +249,10 @@ description: |
   Those limits exist because Prolog evaluation may involve recursion, unification, backtracking, file I/O through the
   VFS, and device interactions. Users should expect the module to reject overly large or overly expensive evaluations.
 
+  Each `Ask` or `StoreProgram` validation can reserve at most 1,000,000 logical Prolog term cells, even when the SDK gas
+  meter is unlimited. Parsing, compilation, and evaluation share the quota. It is not a limit on process memory,
+  and backtracking does not refund reservations.
+
   ## Gas and Metering
 
   Even though `Ask` is a query, execution is still metered.

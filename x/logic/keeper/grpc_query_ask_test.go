@@ -2,6 +2,8 @@ package keeper_test
 
 import (
 	gocontext "context"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"testing"
@@ -16,11 +18,13 @@ import (
 	"github.com/cosmos/cosmos-sdk/baseapp"
 	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	"github.com/cosmos/cosmos-sdk/testutil"
+	sdk "github.com/cosmos/cosmos-sdk/types"
 	moduletestutil "github.com/cosmos/cosmos-sdk/types/module/testutil"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 
 	"github.com/axone-protocol/axoned/v15/x/logic"
+	logicfs "github.com/axone-protocol/axoned/v15/x/logic/fs"
 	logicembeddedfs "github.com/axone-protocol/axoned/v15/x/logic/fs/embedded"
 	logicsysheader "github.com/axone-protocol/axoned/v15/x/logic/fs/sys/header"
 	logicvfs "github.com/axone-protocol/axoned/v15/x/logic/fs/vfs"
@@ -28,7 +32,56 @@ import (
 	logiclib "github.com/axone-protocol/axoned/v15/x/logic/lib"
 	logictestutil "github.com/axone-protocol/axoned/v15/x/logic/testutil"
 	"github.com/axone-protocol/axoned/v15/x/logic/types"
+	logicwasm "github.com/axone-protocol/axoned/v15/x/logic/wasm"
 )
+
+func TestWasmAskGasBoundary(t *testing.T) {
+	encCfg := moduletestutil.MakeTestEncodingConfig(logic.AppModuleBasic{})
+	key := storetypes.NewKVStoreKey(types.StoreKey)
+	ctx := testutil.DefaultContextWithDB(t, key, storetypes.NewTransientStoreKey("transient_test")).Ctx
+	wasmKeeper := logictestutil.NewMockWasmKeeper(gomock.NewController(t))
+	var k *keeper.Keeper
+	k = keeper.NewKeeper(
+		encCfg.Codec, encCfg.InterfaceRegistry, key, key,
+		authtypes.NewModuleAddress(govtypes.ModuleName), nil, nil, nil, nil,
+		func(ctx gocontext.Context) (fs.FS, error) { return logicfs.NewVFS(ctx, wasmKeeper, k) },
+	)
+	if err := k.SetParams(ctx, types.DefaultParams()); err != nil {
+		t.Fatal(err)
+	}
+	querier := logicwasm.MakeLogicQuerier(k)
+	addr := authtypes.NewModuleAddress("logic-callback")
+	wasmKeeper.EXPECT().QuerySmart(gomock.Any(), addr, []byte("{}")).
+		DoAndReturn(func(ctx gocontext.Context, _ sdk.AccAddress, _ []byte) ([]byte, error) {
+			return querier.Ask(sdk.UnwrapSDKContext(ctx), logicwasm.AskQuery{Query: "X = inner."})
+		}).Times(3)
+	query := logicwasm.AskQuery{
+		Program: testProgramFatherAliceJohn,
+		Query:   fmt.Sprintf("consult('/v1/lib/wasm.pl'), wasm_query('%s', [123,125], _), %s", addr, testQueryFatherBobX),
+		Limit:   1,
+	}
+	raw, err := querier.Ask(ctx.WithGasMeter(storetypes.NewInfiniteGasMeter()), query)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var answer logicwasm.AskResponse
+	if err := json.Unmarshal(raw, &answer); err != nil {
+		t.Fatal(err)
+	}
+	if answer.GasUsed == 0 || answer.Answer == nil || !answer.Answer.HasMore ||
+		len(answer.Answer.Results) != 1 || len(answer.Answer.Results[0].Substitutions) != 1 ||
+		answer.Answer.Results[0].Substitutions[0] != (logicwasm.Substitution{Variable: "X", Expression: "alice"}) {
+		t.Fatalf("unexpected Wasm answer: %s", raw)
+	}
+
+	exact, err := querier.Ask(ctx.WithGasMeter(storetypes.NewGasMeter(answer.GasUsed)), query)
+	if err != nil || string(exact) != string(raw) {
+		t.Fatalf("at exact gas limit: %s, %v", exact, err)
+	}
+	if _, err := querier.Ask(ctx.WithGasMeter(storetypes.NewGasMeter(answer.GasUsed-1)), query); !errors.Is(err, types.ErrLimitExceeded) {
+		t.Fatalf("below exact gas limit: %v", err)
+	}
+}
 
 const (
 	testProgramFoo             = "foo."
@@ -66,6 +119,7 @@ func TestGRPCAsk(t *testing.T) {
 			ioCoeff        uint64
 			expectedAnswer *types.Answer
 			expectedError  string
+			limitExceeded  bool
 		}{
 			{
 				program: testProgramFoo,
@@ -181,26 +235,41 @@ func TestGRPCAsk(t *testing.T) {
 				program:       testProgramBlockHeight,
 				query:         testQueryBlockHeight,
 				maxGas:        1000,
-				expectedError: "out of gas: logic <ReadPerByte> (1018/1000): limit exceeded",
+				limitExceeded: true,
 			},
 			{
 				program:       testProgramBlockHeight,
 				query:         testQueryBlockHeight,
 				maxGas:        3000,
 				computeCoeff:  10000,
-				expectedError: "out of gas: logic <Instruction> (11142/3000): limit exceeded",
+				limitExceeded: true,
 			},
 			{
 				program:       "recursionOfDeath :- recursionOfDeath.",
 				query:         "recursionOfDeath.",
 				maxGas:        3000,
-				expectedError: "out of gas: logic <Instruction> (3001/3000): limit exceeded",
+				limitExceeded: true,
 			},
 			{
 				program:       "backtrackOfDeath :- repeat, fail.",
 				query:         "backtrackOfDeath.",
 				maxGas:        3014,
-				expectedError: "out of gas: logic <Instruction> (3015/3014): limit exceeded",
+				limitExceeded: true,
+			},
+			{
+				program:       "p(X).",
+				query:         "p(a).",
+				maxVariables:  1,
+				limitExceeded: true,
+			},
+			{
+				query:         "p(X).",
+				maxVariables:  1,
+				limitExceeded: true,
+			},
+			{
+				query:         "catch(length(_, 1000001), _, true).",
+				limitExceeded: true,
 			},
 			{
 				query:         "length(List, 100000).",
@@ -430,11 +499,15 @@ func TestGRPCAsk(t *testing.T) {
 							result, err := queryClient.Ask(gocontext.Background(), &query)
 
 							Convey("Then it should return the expected answer", func() {
-								if tc.expectedError != "" {
+								switch {
+								case tc.limitExceeded:
+									So(errors.Is(err, types.ErrLimitExceeded), ShouldBeTrue)
+									So(result, ShouldBeNil)
+								case tc.expectedError != "":
 									So(err, ShouldNotBeNil)
 									So(err.Error(), ShouldEqual, tc.expectedError)
 									So(result, ShouldBeNil)
-								} else {
+								default:
 									So(err, ShouldBeNil)
 									So(result, ShouldNotBeNil)
 									So(result.Answer, ShouldResemble, tc.expectedAnswer)

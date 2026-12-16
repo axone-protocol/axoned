@@ -18,7 +18,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 9406
+      gas_used: 17678
       answer:
         has_more: false
         variables: ["X"]
@@ -41,7 +41,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4407
+      gas_used: 9223
       answer:
         has_more: false
         variables: ["X"]
@@ -66,7 +66,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 9982
+      gas_used: 18639
       answer:
         has_more: false
         variables: ["X"]
@@ -93,7 +93,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 13251
+      gas_used: 24100
       answer:
         has_more: false
         variables: ["Classic", "UrlSafe"]
@@ -122,7 +122,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 11090
+      gas_used: 21289
       answer:
         has_more: false
         variables: ["X"]
@@ -148,7 +148,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 12032
+      gas_used: 22824
       answer:
         has_more: false
         variables: ["X"]
@@ -172,7 +172,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 8279
+      gas_used: 15891
       answer:
         has_more: false
         variables: ["X"]
@@ -194,7 +194,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5203
+      gas_used: 10527
       answer:
         has_more: false
         variables: ["X"]
@@ -215,7 +215,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 9115
+      gas_used: 17658
       answer:
         has_more: false
         variables: ["X"]
@@ -237,7 +237,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4903
+      gas_used: 10030
       answer:
         has_more: false
         variables: ["X", "Y"]
@@ -260,7 +260,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4439
+      gas_used: 9230
       answer:
         has_more: false
         variables: ["X"]
@@ -282,7 +282,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4647
+      gas_used: 9571
       answer:
         has_more: false
         variables: ["X"]
@@ -305,7 +305,7 @@ Feature: base64_encoded/3
       Then the answer we get is:
         """ yaml
         height: 42
-        gas_used: 4770
+        gas_used: 9764
         answer:
           has_more: false
           variables: ["X"]
@@ -327,7 +327,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
         """ yaml
         height: 42
-        gas_used: 4433
+        gas_used: 9273
         answer:
           has_more: false
           variables: ["X"]
@@ -349,7 +349,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
         """ yaml
         height: 42
-        gas_used: 4406
+        gas_used: 9222
         answer:
           has_more: false
           variables: ["X"]
@@ -371,7 +371,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
         """ yaml
         height: 42
-        gas_used: 4428
+        gas_used: 9268
         answer:
           has_more: false
           variables: ["X"]
@@ -392,7 +392,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5195
+      gas_used: 10490
       answer:
         has_more: false
         variables: ["X"]
@@ -413,7 +413,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5805
+      gas_used: 11776
       answer:
         has_more: false
         variables: ["X"]
@@ -434,7 +434,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 6329
+      gas_used: 12484
       answer:
         has_more: false
         variables: ["X"]
@@ -455,7 +455,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 6890
+      gas_used: 13432
       answer:
         has_more: false
         variables: ["X"]
@@ -476,7 +476,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 7028
+      gas_used: 13800
       answer:
         has_more: false
         variables: ["X"]
@@ -497,7 +497,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5331
+      gas_used: 10771
       answer:
         has_more: false
         variables: ["X"]
@@ -520,7 +520,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
         """ yaml
         height: 42
-        gas_used: 11778
+        gas_used: 22459
         answer:
           has_more: false
           variables: ["X"]
@@ -543,7 +543,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
         """ yaml
         height: 42
-        gas_used: 4439
+        gas_used: 9279
         answer:
           has_more: false
           variables: ["X"]
@@ -566,7 +566,7 @@ Feature: base64_encoded/3
     Then the answer we get is:
         """ yaml
         height: 42
-        gas_used: 4415
+        gas_used: 9231
         answer:
           has_more: false
           variables: ["X"]

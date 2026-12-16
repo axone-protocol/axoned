@@ -65,7 +65,7 @@ header_info(HeaderInfo).
 
 ```  yaml
 height: 42
-gas_used: 4091
+gas_used: 4306
 answer:
   has_more: false
   variables: ["HeaderInfo"]
@@ -109,7 +109,7 @@ height(Height).
 
 ```  yaml
 height: 100
-gas_used: 4173
+gas_used: 4422
 answer:
   has_more: false
   variables: ["Height"]
@@ -152,7 +152,7 @@ time(Time).
 
 ```  yaml
 height: 42
-gas_used: 4161
+gas_used: 4410
 answer:
   has_more: false
   variables: ["Time"]
@@ -198,7 +198,7 @@ evaluate.
 
 ```  yaml
 height: 42
-gas_used: 4195
+gas_used: 4475
 answer:
   has_more: false
   results:

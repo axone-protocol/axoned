@@ -18,7 +18,7 @@ Feature: foldl/5
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4337
+      gas_used: 5491
       answer:
         has_more: false
         variables: ["DotProduct"]
@@ -44,7 +44,7 @@ Feature: foldl/5
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4046
+      gas_used: 5026
       answer:
         has_more: false
         variables: ["Result"]
@@ -70,7 +70,7 @@ Feature: foldl/5
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4214
+      gas_used: 5313
       answer:
         has_more: false
         variables: ["Pairs"]

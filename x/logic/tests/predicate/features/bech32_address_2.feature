@@ -17,7 +17,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 8474
+      gas_used: 15517
       answer:
         has_more: false
         variables: ["Address"]
@@ -41,7 +41,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 8496
+      gas_used: 15559
       answer:
         has_more: false
         variables: ["Hrp", "Address"]
@@ -66,7 +66,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 8496
+      gas_used: 15551
       answer:
         has_more: false
         variables: ["Address"]
@@ -88,7 +88,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 34209
+      gas_used: 56179
       answer:
         has_more: false
         variables: ["Bech32"]
@@ -114,7 +114,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 8509
+      gas_used: 15571
       answer:
         has_more: false
         results:
@@ -136,7 +136,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 8572
+      gas_used: 15656
       answer:
         has_more: false
         results:
@@ -153,7 +153,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 34247
+      gas_used: 56212
       answer:
         has_more: false
         results:
@@ -171,7 +171,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 8603
+      gas_used: 15838
       answer:
         has_more: false
         variables: ["Hrp"]
@@ -195,7 +195,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 8797
+      gas_used: 16186
       answer:
         has_more: false
         variables: ["Address"]
@@ -217,7 +217,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4527
+      gas_used: 10019
       answer:
         has_more: false
         variables: ["X"]
@@ -238,7 +238,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4527
+      gas_used: 10005
       answer:
         has_more: false
         variables: ["Bech32"]
@@ -259,7 +259,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4716
+      gas_used: 10332
       answer:
         has_more: false
         variables: ["Bech32"]
@@ -280,7 +280,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 9982
+      gas_used: 19867
       answer:
         has_more: false
         variables: ["Bech32"]
@@ -301,7 +301,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 10143
+      gas_used: 20107
       answer:
         has_more: false
         variables: ["Bech32"]
@@ -322,7 +322,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 6212
+      gas_used: 12879
       answer:
         has_more: false
         variables: ["Bech32"]
@@ -343,7 +343,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4105
+      gas_used: 9326
       answer:
         has_more: false
         variables: ["Address", "Bech32"]
@@ -364,7 +364,7 @@ Feature: bech32_address/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4214
+      gas_used: 9627
       answer:
         has_more: false
         variables: ["Hrp", "Bech32"]

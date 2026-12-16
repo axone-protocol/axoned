@@ -14,7 +14,7 @@ Feature: json_prolog/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 12208
+      gas_used: 20242
       answer:
         has_more: false
         variables: ["Term"]
@@ -37,7 +37,7 @@ Feature: json_prolog/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 11061
+      gas_used: 17099
       answer:
         has_more: false
         variables: ["Json"]
@@ -58,7 +58,7 @@ Feature: json_prolog/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 7149
+      gas_used: 11505
       answer:
         has_more: false
         variables: ["Term"]
@@ -79,7 +79,7 @@ Feature: json_prolog/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 6624
+      gas_used: 10602
       answer:
         has_more: false
         variables: ["Term"]
@@ -98,7 +98,7 @@ Feature: json_prolog/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4536
+      gas_used: 7061
       answer:
         has_more: false
         variables: ["Term"]
@@ -117,7 +117,7 @@ Feature: json_prolog/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 8046
+      gas_used: 12601
       answer:
         has_more: false
         variables: ["Json"]
@@ -136,7 +136,7 @@ Feature: json_prolog/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4203
+      gas_used: 6489
       answer:
         has_more: false
         variables: ["Json", "Term"]

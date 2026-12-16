@@ -29,7 +29,7 @@ Feature: json_write/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 11668
+      gas_used: 17747
       answer:
         has_more: false
         variables:
@@ -65,7 +65,7 @@ Feature: json_write/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 7991
+      gas_used: 12382
       answer:
         has_more: false
         variables:

@@ -19,7 +19,7 @@ Feature: open/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 6864
+      gas_used: 8284
       answer:
         has_more: false
         variables: ["Path"]
@@ -48,7 +48,7 @@ Feature: open/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4100
+      gas_used: 4168
       answer:
         has_more: false
         variables: ["Height"]
@@ -96,7 +96,7 @@ Feature: open/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5641
+      gas_used: 6572
       answer:
         has_more: false
         variables: ["ResponseBytes"]
@@ -118,7 +118,7 @@ Feature: open/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 3935
+      gas_used: 3959
       answer:
         has_more: false
         variables: ["Stream"]
@@ -138,7 +138,7 @@ Feature: open/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 3950
+      gas_used: 3975
       answer:
         has_more: false
         variables: ["Stream"]
@@ -158,7 +158,7 @@ Feature: open/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 3951
+      gas_used: 3976
       answer:
         has_more: false
         variables: ["Stream"]
@@ -178,7 +178,7 @@ Feature: open/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 3971
+      gas_used: 3998
       answer:
         has_more: false
         variables: ["Stream"]
@@ -197,7 +197,7 @@ Feature: open/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 3959
+      gas_used: 3983
       answer:
         has_more: false
         variables: ["Stream"]
@@ -216,7 +216,7 @@ Feature: open/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 3948
+      gas_used: 3972
       answer:
         has_more: false
         variables: ["Stream"]
@@ -235,7 +235,7 @@ Feature: open/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 3934
+      gas_used: 3961
       answer:
         has_more: false
         variables: ["Resource", "Stream"]
@@ -254,7 +254,7 @@ Feature: open/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 3949
+      gas_used: 3976
       answer:
         has_more: false
         variables: ["Mode", "Stream"]

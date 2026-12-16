@@ -51,7 +51,7 @@ read_from_echo('aé', Length, String).
 
 ```  yaml
 height: 42
-gas_used: 5505
+gas_used: 6500
 answer:
   has_more: false
   variables: ["Length", "String"]

@@ -14,7 +14,7 @@ Feature: has_type/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 3917
+      gas_used: 3930
       answer:
         has_more: false
         results:
@@ -38,7 +38,7 @@ Feature: has_type/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4824
+      gas_used: 6147
       answer:
         has_more: false
         variables: ["Result"]
@@ -65,7 +65,7 @@ Feature: has_type/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4142
+      gas_used: 5057
       answer:
         has_more: false
         variables: ["Result"]
@@ -91,7 +91,7 @@ Feature: has_type/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4111
+      gas_used: 5006
       answer:
         has_more: false
         results:
@@ -114,7 +114,7 @@ Feature: has_type/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4175
+      gas_used: 5098
       answer:
         has_more: false
         variables: ["Result"]
@@ -140,7 +140,7 @@ Feature: has_type/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4017
+      gas_used: 4869
       answer:
         has_more: false
         results:
@@ -162,7 +162,7 @@ Feature: has_type/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4358
+      gas_used: 5439
       answer:
         has_more: false
         results:
@@ -184,7 +184,7 @@ Feature: has_type/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4042
+      gas_used: 4922
       answer:
         has_more: false
         variables: ["T"]
@@ -207,7 +207,7 @@ Feature: has_type/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 6031
+      gas_used: 8089
       answer:
         has_more: false
         variables: ["Result"]
@@ -232,7 +232,7 @@ Feature: has_type/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4375
+      gas_used: 5465
       answer:
         has_more: false
         results:
@@ -253,7 +253,7 @@ Feature: has_type/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4487
+      gas_used: 5644
       answer:
         has_more: false
         results:

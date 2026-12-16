@@ -17,7 +17,7 @@ Feature: with_context/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4126
+      gas_used: 5535
       answer:
         has_more: false
         variables: ["Result"]
@@ -43,7 +43,7 @@ Feature: with_context/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4379
+      gas_used: 5962
       answer:
         has_more: false
         results:

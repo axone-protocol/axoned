@@ -92,7 +92,7 @@ type Limits struct {
 	// this size, the interpreter will overwrite the oldest bytes with the new ones to keep the size constant.
 	// A value of 0 means the user output is disabled.
 	MaxUserOutputSize uint64 `protobuf:"varint,4,opt,name=max_user_output_size,json=maxUserOutputSize,proto3" json:"max_user_output_size,omitempty" yaml:"max_user_output_size"`
-	// max_variables specifies the maximum number of variables that can be create by the interpreter.
+	// max_variables specifies the maximum number of variables the interpreter can allocate, including during bootstrap.
 	// A value of 0 means that there is no limit on the number of variables.
 	MaxVariables uint64 `protobuf:"varint,5,opt,name=max_variables,json=maxVariables,proto3" json:"max_variables,omitempty" yaml:"max_variables"`
 }
@@ -163,7 +163,7 @@ type GasPolicy struct {
 	// compute_coeff applies to Instruction, ArithNode, and CompareStep VM meter kinds.
 	// If set to 0, the value considered is 1.
 	ComputeCoeff uint64 `protobuf:"varint,4,opt,name=compute_coeff,json=computeCoeff,proto3" json:"compute_coeff,omitempty" yaml:"compute_coeff"`
-	// memory_coeff applies to CopyNode and ListCell VM meter kinds.
+	// memory_coeff applies to CopyNode, ListCell, and TermCell VM meter kinds.
 	// If set to 0, the value considered is 1.
 	MemoryCoeff uint64 `protobuf:"varint,5,opt,name=memory_coeff,json=memoryCoeff,proto3" json:"memory_coeff,omitempty" yaml:"memory_coeff"`
 	// unify_coeff applies to UnifyStep VM meter kind.

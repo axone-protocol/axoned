@@ -16,7 +16,7 @@ Feature: atomic_list_concat/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5580
+      gas_used: 6421
       answer:
         has_more: false
         variables: ["Atom"]
@@ -41,7 +41,7 @@ Feature: atomic_list_concat/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5879
+      gas_used: 6831
       answer:
         has_more: false
         variables: ["URI"]
@@ -64,7 +64,7 @@ Feature: atomic_list_concat/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4455
+      gas_used: 4784
       answer:
         has_more: false
         variables: ["Separator", "Atom"]
@@ -85,7 +85,7 @@ Feature: atomic_list_concat/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4537
+      gas_used: 4922
       answer:
         has_more: false
         variables: ["Atom"]

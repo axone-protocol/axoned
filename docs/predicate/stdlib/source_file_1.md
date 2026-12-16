@@ -40,7 +40,7 @@ source_file('/v1/lib/lists.pl').
 
 ```  yaml
 height: 42
-gas_used: 4301
+gas_used: 4732
 answer:
   has_more: false
   variables:

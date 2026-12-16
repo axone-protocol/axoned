@@ -5,7 +5,7 @@ import (
 	"context"
 	"io/fs"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 
 	corecomet "cosmossdk.io/core/comet"
 

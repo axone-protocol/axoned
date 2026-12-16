@@ -22,7 +22,7 @@ Feature: write/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4002
+      gas_used: 4018
       answer:
         has_more: false
         variables:
@@ -51,7 +51,7 @@ Feature: write/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4010
+      gas_used: 4026
       answer:
         has_more: false
         variables:
@@ -81,7 +81,7 @@ Feature: write/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4134
+      gas_used: 4210
       answer:
         has_more: false
         variables:
@@ -111,7 +111,7 @@ Feature: write/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4038
+      gas_used: 4067
       answer:
         has_more: false
         variables:
@@ -140,7 +140,7 @@ Feature: write/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4093
+      gas_used: 4158
       answer:
         has_more: false
         variables:
@@ -168,7 +168,7 @@ Feature: write/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4157
+      gas_used: 4239
       answer:
         has_more: false
         variables:
@@ -207,7 +207,7 @@ Feature: write/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4324
+      gas_used: 4466
       answer:
         has_more: false
         variables:

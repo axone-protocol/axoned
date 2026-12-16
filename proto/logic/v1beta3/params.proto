@@ -45,7 +45,7 @@ message Limits {
   // A value of 0 means the user output is disabled.
   uint64 max_user_output_size = 4 [(gogoproto.moretags) = "yaml:\"max_user_output_size\""];
 
-  // max_variables specifies the maximum number of variables that can be create by the interpreter.
+  // max_variables specifies the maximum number of variables the interpreter can allocate, including during bootstrap.
   // A value of 0 means that there is no limit on the number of variables.
   uint64 max_variables = 5 [(gogoproto.moretags) = "yaml:\"max_variables\""];
 }
@@ -59,7 +59,7 @@ message GasPolicy {
   // If set to 0, the value considered is 1.
   uint64 compute_coeff = 4 [(gogoproto.moretags) = "yaml:\"compute_coeff\""];
 
-  // memory_coeff applies to CopyNode and ListCell VM meter kinds.
+  // memory_coeff applies to CopyNode, ListCell, and TermCell VM meter kinds.
   // If set to 0, the value considered is 1.
   uint64 memory_coeff = 5 [(gogoproto.moretags) = "yaml:\"memory_coeff\""];
 

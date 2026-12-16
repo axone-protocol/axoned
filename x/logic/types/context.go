@@ -16,6 +16,8 @@ const (
 	StakingQueryServiceContextKey = ContextKey("stakingQueryService")
 	// IOCoeffContextKey is the context key for the I/O gas coefficient used by devices.
 	IOCoeffContextKey = ContextKey("ioCoeff")
+	// VMMeterContextKey is the context key for the logic invocation's VM meter.
+	VMMeterContextKey = ContextKey("vmMeter")
 	// SourceFilesProviderContextKey is the context key for the provider of currently loaded Prolog source files.
 	SourceFilesProviderContextKey = ContextKey("sourceFilesProvider")
 )

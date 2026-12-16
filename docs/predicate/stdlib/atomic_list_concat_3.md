@@ -58,7 +58,7 @@ atomic_list_concat([cosmos, hub, 4], '-', Atom).
 
 ```  yaml
 height: 42
-gas_used: 5580
+gas_used: 6421
 answer:
   has_more: false
   variables: ["Atom"]
@@ -91,7 +91,7 @@ atomic_list_concat([scheme, host, path], '://', URI).
 
 ```  yaml
 height: 42
-gas_used: 5879
+gas_used: 6831
 answer:
   has_more: false
   variables: ["URI"]

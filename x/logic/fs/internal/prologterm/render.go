@@ -4,7 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 
 	"github.com/axone-protocol/axoned/v15/x/logic/prolog"
 )
@@ -12,8 +12,8 @@ import (
 // Render serializes a Prolog term and appends ".\n" for file-based framing.
 func Render(term engine.Term, quoted bool) ([]byte, error) {
 	var sb strings.Builder
-	stream := engine.NewOutputTextStream(&sb)
 	var vm engine.VM
+	stream := vm.NewOutputTextStream(&sb)
 
 	_, err := engine.WriteTerm(
 		&vm,

@@ -20,7 +20,7 @@ Feature: assertz/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 3982
+      gas_used: 4020
       answer:
         has_more: false
         variables: ["X", "Y"]
@@ -49,7 +49,7 @@ Feature: assertz/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 3950
+      gas_used: 3979
       answer:
         has_more: false
         results:
@@ -79,7 +79,7 @@ Feature: assertz/1
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4037
+      gas_used: 4080
       answer:
         has_more: false
         variables: ["X"]
@@ -116,7 +116,7 @@ Scenario: Add and remove items in an inventory.
   Then the answer we get is:
     """ yaml
     height: 42
-    gas_used: 4212
+    gas_used: 4319
     answer:
       has_more: false
       variables: ["I","CurrentInventory"]
