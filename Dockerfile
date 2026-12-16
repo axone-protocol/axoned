@@ -10,7 +10,7 @@ ADD https://github.com/CosmWasm/wasmvm/releases/download/v3.0.8/libwasmvm_muslc.
 SHELL ["/bin/ash", "-o", "pipefail", "-c"]
 # hadolint ignore=DL3018
 RUN \
-    apk add --no-cache ca-certificates=20260909-r0 build-base=0.5-r3 git=2.52.0-r0 linux-headers=6.16.12-r0 \
+    apk add --no-cache ca-certificates build-base git linux-headers \
  && sha256sum /lib/libwasmvm_muslc.aarch64.a | grep c73a0d5d340e35188e138584ddd6662a160902adef1b08b209e38d16b43a4c28 \
  && sha256sum /lib/libwasmvm_muslc.x86_64.a | grep b2299c85d49faccf3dcbb84984f30f55e8870111df98c10f017f86204d007470 \
  && install -d -m 1777 /empty-tmp
