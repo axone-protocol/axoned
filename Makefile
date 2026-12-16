@@ -221,6 +221,10 @@ install: ## Install node executable
 .PHONY: test
 test: test-go ## Pass all the tests
 
+.PHONY: test-go-logic-race
+test-go-logic-race: ## Check concurrent logic Ask queries with the Go race detector
+	@go test -race -count=1 -run '^TestGRPCAskConcurrentDicts$$' ./x/logic/keeper
+
 .PHONY: test-go
 test-go: build-go ## Pass the test for the go source code
 	@${call echo_msg, 🧪, Passing, go tests, ...}
