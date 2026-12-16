@@ -112,7 +112,6 @@ func TestGRPCAsk(t *testing.T) {
 			maxResultCount uint64
 			maxSize        uint64
 			maxGas         uint64
-			maxVariables   uint64
 			computeCoeff   uint64
 			memoryCoeff    uint64
 			unifyCoeff     uint64
@@ -257,33 +256,6 @@ func TestGRPCAsk(t *testing.T) {
 				limitExceeded: true,
 			},
 			{
-				program:       "p(X).",
-				query:         "p(a).",
-				maxVariables:  1,
-				limitExceeded: true,
-			},
-			{
-				query:         "p(X).",
-				maxVariables:  1,
-				limitExceeded: true,
-			},
-			{
-				query:         "catch(length(_, 1000001), _, true).",
-				limitExceeded: true,
-			},
-			{
-				query:         "length(List, 100000).",
-				maxVariables:  1000,
-				expectedError: "maximum number of variables reached: limit exceeded",
-			},
-			{
-				program:       "l(L) :- length(L, 1). l(L) :- length(L, 1000).",
-				query:         "l(L).",
-				limit:         2,
-				maxVariables:  1000,
-				expectedError: "maximum number of variables reached: limit exceeded",
-			},
-			{
 				program: "father(bob, 'élodie').",
 				query:   testQueryFatherBobX,
 				expectedAnswer: &types.Answer{
@@ -344,21 +316,6 @@ func TestGRPCAsk(t *testing.T) {
 					Variables: []string{"X", "O"},
 					Results:   []types.Result{{Error: "error(existence_error(procedure,father/3),root)"}},
 				},
-			},
-			{
-				program:       "father°(bob, alice).",
-				query:         testQueryFatherBobX,
-				expectedError: "error compiling query: unexpected token: invalid(°): invalid argument",
-			},
-			{
-				program:       testProgramFatherAlice,
-				query:         "father°(bob, X).",
-				expectedError: "error executing query: unexpected token: invalid(°): invalid argument",
-			},
-			{
-				program:       `father("bob", "alice").`,
-				query:         `father("bob"", X).`,
-				expectedError: "error executing query: EOF: invalid argument",
 			},
 			{
 				program:        testResourceErrorProgram,
@@ -467,7 +424,6 @@ func TestGRPCAsk(t *testing.T) {
 					params := types.DefaultParams()
 					params.Limits.MaxResultCount = tc.maxResultCount
 					params.Limits.MaxSize = tc.maxSize
-					params.Limits.MaxVariables = tc.maxVariables
 
 					params.GasPolicy.ComputeCoeff = tc.computeCoeff
 					params.GasPolicy.MemoryCoeff = tc.memoryCoeff

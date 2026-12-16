@@ -68,6 +68,7 @@ type testCase struct {
 	params              types.Params
 	request             types.QueryAskRequest
 	got                 *types.QueryAskResponse
+	queryErr            error
 }
 
 type featureStakingQueryService struct {
@@ -171,13 +172,18 @@ func givenTheModuleConfiguration(ctx context.Context, configuration *godog.DocSt
 
 	x := testCaseFromContext(ctx).params
 	mergedParams := x
-	if err := mergo.Merge(&mergedParams, params); err != nil {
+	if err := mergo.Merge(&mergedParams, params, mergo.WithOverride); err != nil {
 		return err
 	}
 
 	testCaseFromContext(ctx).params = mergedParams
 
 	return nil
+}
+
+func givenTheQueryGasLimit(ctx context.Context, limit uint64) {
+	tc := testCaseFromContext(ctx)
+	tc.ctx.Ctx = tc.ctx.Ctx.WithGasMeter(storetypes.NewGasMeter(limit))
 }
 
 func givenTheProgram(ctx context.Context, program *godog.DocString) error {
@@ -361,7 +367,7 @@ func theLogicalAnswerWeGetIs(ctx context.Context, want *godog.DocString) error {
 	return assert(testCaseFromContext(ctx).got.Answer, ShouldResemble, wantAnswer.Answer)
 }
 
-func whenTheQueryIsRun(ctx context.Context) error {
+func runQuery(ctx context.Context) error {
 	tc := testCaseFromContext(ctx)
 
 	tc.wasmKeeper.EXPECT().
@@ -376,23 +382,42 @@ func whenTheQueryIsRun(ctx context.Context) error {
 		return err
 	}
 
-	got, err := queryClient.Ask(context.Background(), &tc.request)
-	if err != nil {
-		return err
-	}
-
-	tc.got = got
-
+	tc.got, tc.queryErr = queryClient.Ask(context.Background(), &tc.request)
 	return nil
 }
 
-func whenTheQueryIsRunLimitedToNSolutions(ctx context.Context, n int) error {
-	request := testCaseFromContext(ctx).request
-	request.Limit = uint64(n) //nolint:gosec // disable G115
+func runQueryLimitedToNSolutions(ctx context.Context, n uint64) error {
+	testCaseFromContext(ctx).request.Limit = n
+	return runQuery(ctx)
+}
 
-	testCaseFromContext(ctx).request = request
+func whenTheQueryIsRun(ctx context.Context) error {
+	if err := runQuery(ctx); err != nil {
+		return err
+	}
+	return testCaseFromContext(ctx).queryErr
+}
 
-	return whenTheQueryIsRun(ctx)
+func whenTheQueryIsRunLimitedToNSolutions(ctx context.Context, n uint64) error {
+	if err := runQueryLimitedToNSolutions(ctx, n); err != nil {
+		return err
+	}
+	return testCaseFromContext(ctx).queryErr
+}
+
+func theQueryIsRejected(ctx context.Context, category, detail string) error {
+	tc := testCaseFromContext(ctx)
+	want := types.ErrInvalidArgument
+	if category == "limit exceeded" {
+		want = types.ErrLimitExceeded
+	}
+	if tc.queryErr == nil {
+		return fmt.Errorf("expected %s containing %q; query succeeded", category, detail)
+	}
+	if tc.got != nil || !errors.Is(tc.queryErr, want) || !strings.Contains(tc.queryErr.Error(), detail) {
+		return fmt.Errorf("expected no answer and %s containing %q, got answer %v and error %w", category, detail, tc.got, tc.queryErr)
+	}
+	return nil
 }
 
 func theAnswerWeGetIs(ctx context.Context, want *godog.DocString) error {
@@ -465,6 +490,7 @@ func initializeScenario(t *testing.T) func(ctx *godog.ScenarioContext) {
 		})
 
 		ctx.Given(`the module configuration:`, givenTheModuleConfiguration)
+		ctx.Given(`^the query has a gas limit of (\d+)$`, givenTheQueryGasLimit)
 		ctx.Given(`a block with the following header:`, givenABlockWithTheFollowingHeader)
 		ctx.Given(`the CosmWasm smart contract "([^"]+)" and the behavior:`, givenASmartContractWithAddress)
 		ctx.Given(`the account "([^"]+)" has the following balances:`, givenTheAccountHasTheFollowingBalances)
@@ -478,6 +504,9 @@ func initializeScenario(t *testing.T) func(ctx *godog.ScenarioContext) {
 		ctx.Given(`the user Prolog library published by "([^"]+)" is:`, givenTheUserPrologLibraryPublishedBy)
 		ctx.When(`^the query is run$`, whenTheQueryIsRun)
 		ctx.When(`^the query is run \(limited to (\d+) solutions\)$`, whenTheQueryIsRunLimitedToNSolutions)
+		ctx.When(`^the query is attempted$`, runQuery)
+		ctx.When(`^the query is attempted \(limited to (\d+) solutions\)$`, runQueryLimitedToNSolutions)
+		ctx.Then(`^the query is rejected with (invalid argument|limit exceeded): "([^"]+)"$`, theQueryIsRejected)
 		ctx.Then(`the answer we get is:`, theAnswerWeGetIs)
 		ctx.Then(`the logical answer we get is:`, theLogicalAnswerWeGetIs)
 	}
