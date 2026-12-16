@@ -3,7 +3,7 @@ package prologterm
 import (
 	"testing"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 
 	. "github.com/smartystreets/goconvey/convey"
 )

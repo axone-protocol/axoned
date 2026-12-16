@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"regexp"
 
-	"github.com/axone-protocol/prolog/v3"
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4"
+	"github.com/axone-protocol/prolog/v4/engine"
 
 	logicembeddedfs "github.com/axone-protocol/axoned/v15/x/logic/fs/embedded"
 	logicsource "github.com/axone-protocol/axoned/v15/x/logic/fs/source"
@@ -92,15 +92,6 @@ func NewComprehensiveInterpreterMust(ctx context.Context) *prolog.Interpreter {
 	i.FS = pathFS
 
 	return i
-}
-
-// CompileMust compiles the given source code and panics if it fails.
-// This is a convenience function for testing.
-func CompileMust(ctx context.Context, i *prolog.Interpreter, s string, args ...any) {
-	err := i.Compile(ctx, s, args...)
-	if err != nil {
-		panic(err)
-	}
 }
 
 // ReindexUnknownVariables reindexes the variables in the given term so that the variables are numbered sequentially.

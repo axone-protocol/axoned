@@ -64,7 +64,7 @@ json_write_to_output(json([foo=bar,ok= @(true)])).
 
 ```  yaml
 height: 42
-gas_used: 11668
+gas_used: 17747
 answer:
   has_more: false
   variables:

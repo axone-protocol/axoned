@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 	dbm "github.com/cosmos/cosmos-db"
 
 	. "github.com/smartystreets/goconvey/convey"
@@ -28,6 +28,7 @@ import (
 
 	fsiface "github.com/axone-protocol/axoned/v15/x/logic/fs/internal/iface"
 	"github.com/axone-protocol/axoned/v15/x/logic/fs/internal/prologterm"
+	"github.com/axone-protocol/axoned/v15/x/logic/meter"
 	logictypes "github.com/axone-protocol/axoned/v15/x/logic/types"
 )
 
@@ -83,22 +84,32 @@ func TestCodecDeviceFSOpenFileValidation(t *testing.T) {
 
 func TestMakeCommitFunc(t *testing.T) {
 	Convey("Given a codec commit function", t, func() {
+		budget := meter.NewVMMeter(storetypes.NewInfiniteGasMeter(), 1, 1, 1, nil)
 		Convey("when reading the request fails", func() {
-			commit := makeCommitFunc(&stubCodec{})
+			commit := makeCommitFunc(&stubCodec{}, budget)
 			err := commit(errReader{err: io.ErrUnexpectedEOF}, &bytes.Buffer{})
 			So(err, ShouldEqual, io.ErrUnexpectedEOF)
 		})
 
 		Convey("when rendering the response fails", func() {
-			commit := makeCommitFunc(&stubCodec{decodeTerm: badTerm{err: errTestTerm}})
+			commit := makeCommitFunc(&stubCodec{decodeTerm: badTerm{err: errTestTerm}}, budget)
 			err := commit(bytes.NewBufferString("decode anything"), &bytes.Buffer{})
 			So(err, ShouldEqual, errTestTerm)
 		})
 
 		Convey("when writing the response fails", func() {
-			commit := makeCommitFunc(&stubCodec{decodeTerm: atomOK.Apply(engine.NewAtom("ok"))})
+			commit := makeCommitFunc(&stubCodec{decodeTerm: atomOK.Apply(engine.NewAtom("ok"))}, budget)
 			err := commit(bytes.NewBufferString("decode anything"), errWriter{err: io.ErrClosedPipe})
 			So(err, ShouldEqual, io.ErrClosedPipe)
+		})
+
+		Convey("when the auxiliary parser exhausts its shared gas budget", func() {
+			budget := meter.NewVMMeter(storetypes.NewGasMeter(1), 1, 1, 1, nil)
+			commit := makeCommitFunc(&textCodec{}, budget)
+			var response bytes.Buffer
+			err := commit(bytes.NewBufferString("encode text(utf8, 'foo')."), &response)
+			So(errors.Is(err, logictypes.ErrLimitExceeded), ShouldBeTrue)
+			So(response.String(), ShouldBeEmpty)
 		})
 	})
 }
@@ -108,19 +119,19 @@ func TestHandleRequest(t *testing.T) {
 		codec := &stubCodec{decodeTerm: engine.NewAtom("decoded"), encodeTerm: engine.NewAtom("encoded")}
 
 		Convey("when decode is requested", func() {
-			term := handleRequest(codec, []byte("decode value"))
+			term := handleRequest(codec, []byte("decode value"), nil)
 			So(term, ShouldEqual, codec.decodeTerm)
 			So(codec.decodeInput, ShouldResemble, []byte("value"))
 		})
 
 		Convey("when encode is requested", func() {
-			term := handleRequest(codec, []byte("encode hrp deadbeef"))
+			term := handleRequest(codec, []byte("encode hrp deadbeef"), nil)
 			So(term, ShouldEqual, codec.encodeTerm)
 			So(codec.encodeInput, ShouldResemble, []byte("hrp deadbeef"))
 		})
 
 		Convey("when the payload contains spaces and newlines", func() {
-			term := handleRequest(codec, []byte("decode\n{\"foo\":\"bar baz\"}\n"))
+			term := handleRequest(codec, []byte("decode\n{\"foo\":\"bar baz\"}\n"), nil)
 			So(term, ShouldEqual, codec.decodeTerm)
 			So(codec.decodeInput, ShouldResemble, []byte("{\"foo\":\"bar baz\"}\n"))
 		})
@@ -710,7 +721,7 @@ func (c stubCodec) Name() string {
 	return "stub"
 }
 
-func (c *stubCodec) Decode(input []byte) engine.Term {
+func (c *stubCodec) Decode(input []byte, _ engine.MeterFunc) engine.Term {
 	c.decodeInput = append([]byte(nil), input...)
 	if c.decodeTerm != nil {
 		return c.decodeTerm
@@ -719,7 +730,7 @@ func (c *stubCodec) Decode(input []byte) engine.Term {
 	return engine.NewAtom("decoded")
 }
 
-func (c *stubCodec) Encode(input []byte) engine.Term {
+func (c *stubCodec) Encode(input []byte, _ engine.MeterFunc) engine.Term {
 	c.encodeInput = append([]byte(nil), input...)
 	if c.encodeTerm != nil {
 		return c.encodeTerm

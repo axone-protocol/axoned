@@ -15,7 +15,7 @@ Feature: crypto_data_hash/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 65533
+      gas_used: 105120
       answer:
         has_more: false
         variables: ["Hash", "Hex"]
@@ -42,7 +42,7 @@ Feature: crypto_data_hash/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 147228
+      gas_used: 235771
       answer:
         has_more: false
         variables: ["Sha512Bytes", "Md5Bytes", "Sha512", "Md5"]
@@ -73,7 +73,7 @@ Feature: crypto_data_hash/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 129923
+      gas_used: 206316
       answer:
         has_more: false
         variables: ["HashFromHex", "HashFromOctet", "HexFromHex", "HexFromOctet"]
@@ -101,7 +101,7 @@ Feature: crypto_data_hash/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4920
+      gas_used: 9586
       answer:
         has_more: false
         variables: ["Hash"]
@@ -122,7 +122,7 @@ Feature: crypto_data_hash/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 18127
+      gas_used: 29947
       answer:
         has_more: false
         variables: ["Expected"]
@@ -144,7 +144,7 @@ Feature: crypto_data_hash/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4573
+      gas_used: 8917
       answer:
         has_more: false
         variables: ["Hash"]
@@ -164,7 +164,7 @@ Feature: crypto_data_hash/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4303
+      gas_used: 8529
       answer:
         has_more: false
         variables: ["Hash", "Opt"]

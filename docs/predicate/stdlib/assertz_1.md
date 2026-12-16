@@ -47,7 +47,7 @@ assert_fact, father(X, Y).
 
 ```  yaml
 height: 42
-gas_used: 3982
+gas_used: 4020
 answer:
   has_more: false
   variables: ["X", "Y"]
@@ -83,7 +83,7 @@ assertz(parent(john, alice)).
 
 ```  yaml
 height: 42
-gas_used: 3950
+gas_used: 3979
 answer:
   has_more: false
   results:
@@ -120,7 +120,7 @@ assert_fact, parent(X, alice).
 
 ```  yaml
 height: 42
-gas_used: 4037
+gas_used: 4080
 answer:
   has_more: false
   variables: ["X"]
@@ -164,7 +164,7 @@ findall(I, inventory(I), CurrentInventory).
 
 ```  yaml
 height: 42
-gas_used: 4212
+gas_used: 4319
 answer:
   has_more: false
   variables: ["I","CurrentInventory"]

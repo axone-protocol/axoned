@@ -28,7 +28,7 @@ Feature: wasm_query/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 16910
+      gas_used: 28639
       answer:
         has_more: false
         variables: ["ResponseBytes"]
@@ -54,7 +54,7 @@ Feature: wasm_query/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 9285
+      gas_used: 17115
       answer:
         has_more: false
         variables: ["ResponseBytes"]
@@ -82,7 +82,7 @@ Feature: wasm_query/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 11690
+      gas_used: 20587
       answer:
         has_more: false
         variables: ["ResponseBytes"]
@@ -116,7 +116,7 @@ Feature: wasm_query/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 15866
+      gas_used: 26945
       answer:
         has_more: false
         variables: ["ResponseBytes"]

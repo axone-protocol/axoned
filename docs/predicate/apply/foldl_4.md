@@ -52,7 +52,7 @@ foldl(sum, [1,2,3,4], 0, Total).
 
 ```  yaml
 height: 42
-gas_used: 4294
+gas_used: 5434
 answer:
   has_more: false
   variables: ["Total"]
@@ -84,7 +84,7 @@ foldl(sum, [], 42, Total).
 
 ```  yaml
 height: 42
-gas_used: 4019
+gas_used: 4987
 answer:
   has_more: false
   variables: ["Total"]
@@ -116,7 +116,7 @@ foldl(cons, [a,b,c], [], Result).
 
 ```  yaml
 height: 42
-gas_used: 4208
+gas_used: 5306
 answer:
   has_more: false
   variables: ["Result"]

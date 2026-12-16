@@ -5,7 +5,7 @@ import (
 	"encoding/hex"
 	"unicode/utf8"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 
 	sdkbech32 "github.com/cosmos/cosmos-sdk/types/bech32"
 
@@ -39,7 +39,7 @@ func (c *bech32Codec) Name() string {
 // Where:
 //   - HRP is the human-readable part as an atom
 //   - Bytes is a list of byte integers [0..255]
-func (c *bech32Codec) Decode(input []byte) engine.Term {
+func (c *bech32Codec) Decode(input []byte, _ engine.MeterFunc) engine.Term {
 	tokens, ok := splitBech32Payload(input)
 	if !ok || len(tokens) != 1 {
 		return errInvalidRequest
@@ -68,7 +68,7 @@ func (c *bech32Codec) Decode(input []byte) engine.Term {
 //
 // The codec validates the hex payload locally and delegates Bech32 formatting
 // to the SDK.
-func (c *bech32Codec) Encode(input []byte) engine.Term {
+func (c *bech32Codec) Encode(input []byte, _ engine.MeterFunc) engine.Term {
 	tokens, ok := splitBech32Payload(input)
 	if !ok || len(tokens) != 2 {
 		return errInvalidRequest

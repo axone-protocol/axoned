@@ -23,7 +23,7 @@ Feature: json_read/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 30138
+      gas_used: 50428
       answer:
         has_more: false
         variables: ["Term"]
@@ -53,7 +53,7 @@ Feature: json_read/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 8468
+      gas_used: 13644
       answer:
         has_more: false
         variables: ["Term"]

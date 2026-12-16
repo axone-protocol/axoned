@@ -66,7 +66,7 @@ valid_ed25519(Verified).
 
 ```  yaml
 height: 42
-gas_used: 235116
+gas_used: 374359
 answer:
   has_more: false
   variables: ["Verified"]
@@ -103,7 +103,7 @@ invalid_ed25519.
 
 ```  yaml
 height: 42
-gas_used: 235084
+gas_used: 374308
 answer:
   has_more: false
   variables:
@@ -135,7 +135,7 @@ unsupported_eddsa.
 
 ```  yaml
 height: 42
-gas_used: 4809
+gas_used: 9322
 answer:
   has_more: false
   variables:

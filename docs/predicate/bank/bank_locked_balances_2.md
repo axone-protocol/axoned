@@ -80,7 +80,7 @@ bank_locked_balances('axone1ffd5wx65l407yvm478cxzlgygw07h79sw4jwpa', Balances).
 
 ```  yaml
 height: 42
-gas_used: 9160
+gas_used: 17188
 answer:
   has_more: false
   variables: ["Balances"]
@@ -118,7 +118,7 @@ bank_locked_balances('axone1wze8mn5nsgl9qrgazq6a92fvh7m5e6ps372aep', Balances).
 
 ```  yaml
 height: 42
-gas_used: 8921
+gas_used: 16787
 answer:
   has_more: false
   variables: ["Balances"]
@@ -162,7 +162,7 @@ locked_has_coin('axone1ffd5wx65l407yvm478cxzlgygw07h79sw4jwpa', uaxone, Amount).
 
 ```  yaml
 height: 42
-gas_used: 9387
+gas_used: 17489
 answer:
   has_more: false
   variables: ["Amount"]
@@ -195,7 +195,7 @@ bank_locked_balances(Address, Balances).
 
 ```  yaml
 height: 42
-gas_used: 4473
+gas_used: 10469
 answer:
   has_more: false
   variables: ["Address", "Balances"]
@@ -226,7 +226,7 @@ bank_locked_balances('invalid_address', Balances).
 
 ```  yaml
 height: 42
-gas_used: 9272
+gas_used: 17466
 answer:
   has_more: false
   variables: ["Balances"]
@@ -257,7 +257,7 @@ bank_locked_balances(42, _).
 
 ```  yaml
 height: 42
-gas_used: 4820
+gas_used: 11035
 answer:
   has_more: false
   results:

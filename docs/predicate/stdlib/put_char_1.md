@@ -49,7 +49,7 @@ put_char('b').
 
 ```  yaml
 height: 42
-gas_used: 3986
+gas_used: 3995
 answer:
   has_more: false
   variables:
@@ -86,7 +86,7 @@ put_char('a'), put_char('b'), put_char('c').
 
 ```  yaml
 height: 42
-gas_used: 4042
+gas_used: 4077
 answer:
   has_more: false
   variables:
@@ -123,7 +123,7 @@ put_char('h'), put_char('e'), put_char('l'), put_char('l'), put_char('o').
 
 ```  yaml
 height: 42
-gas_used: 4098
+gas_used: 4159
 answer:
   has_more: false
   variables:
@@ -169,7 +169,7 @@ log_message("😀").
 
 ```  yaml
 height: 42
-gas_used: 4093
+gas_used: 4136
 answer:
   has_more: false
   variables:

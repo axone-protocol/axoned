@@ -21,7 +21,7 @@ Feature: read_string/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5505
+      gas_used: 6500
       answer:
         has_more: false
         variables: ["Length", "String"]
@@ -51,7 +51,7 @@ Feature: read_string/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5980
+      gas_used: 7310
       answer:
         has_more: false
         variables: ["String"]

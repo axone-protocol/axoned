@@ -1,7 +1,7 @@
 package codec
 
 import (
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 )
 
 // Codec defines the interface for encode/decode operations.
@@ -20,7 +20,7 @@ type Codec interface {
 	// Returns:
 	//   - ok(...) term on success
 	//   - error(...) term on validation failure
-	Decode(input []byte) engine.Term
+	Decode(input []byte, charge engine.MeterFunc) engine.Term
 
 	// Encode processes an encode request and returns a Prolog term response.
 	// The input contains the complete payload after the "encode" command separator.
@@ -28,7 +28,7 @@ type Codec interface {
 	// Returns:
 	//   - ok(...) term on success
 	//   - error(...) term on validation failure
-	Encode(input []byte) engine.Term
+	Encode(input []byte, charge engine.MeterFunc) engine.Term
 }
 
 // registry holds all available codecs indexed by name.

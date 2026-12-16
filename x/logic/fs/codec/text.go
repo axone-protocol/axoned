@@ -3,7 +3,7 @@ package codec
 import (
 	"errors"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 
 	"github.com/axone-protocol/axoned/v15/x/logic/prolog"
 	"github.com/axone-protocol/axoned/v15/x/logic/util"
@@ -26,8 +26,8 @@ func (c *textCodec) Name() string {
 	return codecNameText
 }
 
-func (c *textCodec) Encode(payload []byte) engine.Term {
-	term, err := parseCodecTerm(payload)
+func (c *textCodec) Encode(payload []byte, charge engine.MeterFunc) engine.Term {
+	term, env, err := parseCodecTerm(payload, charge)
 	if err != nil {
 		return prolog.AtomError.Apply(atomSyntaxError.Apply(atomPrologSyntax.Apply(atomMalformedTerm)))
 	}
@@ -37,7 +37,6 @@ func (c *textCodec) Encode(payload []byte) engine.Term {
 		return errInvalidRequest
 	}
 
-	env := engine.NewEnv()
 	encoding, err := prolog.AssertAtom(request.Arg(0), env)
 	if err != nil {
 		return prolog.AtomError.Apply(exceptionFormal(err))
@@ -68,8 +67,8 @@ func (c *textCodec) Encode(payload []byte) engine.Term {
 	return atomOK.Apply(prolog.BytesToByteListTerm(bs))
 }
 
-func (c *textCodec) Decode(payload []byte) engine.Term {
-	term, err := parseCodecTerm(payload)
+func (c *textCodec) Decode(payload []byte, charge engine.MeterFunc) engine.Term {
+	term, env, err := parseCodecTerm(payload, charge)
 	if err != nil {
 		return prolog.AtomError.Apply(atomSyntaxError.Apply(atomPrologSyntax.Apply(atomMalformedTerm)))
 	}
@@ -79,7 +78,6 @@ func (c *textCodec) Decode(payload []byte) engine.Term {
 		return errInvalidRequest
 	}
 
-	env := engine.NewEnv()
 	encoding, err := prolog.AssertAtom(request.Arg(0), env)
 	if err != nil {
 		return prolog.AtomError.Apply(exceptionFormal(err))

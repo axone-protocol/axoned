@@ -16,7 +16,7 @@ Feature: base64url/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 15694
+      gas_used: 28998
       answer:
         has_more: false
         variables: ["Encoded", "Decoded"]
@@ -40,7 +40,7 @@ Feature: base64url/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 7396
+      gas_used: 14523
       answer:
         has_more: false
         variables: ["X"]
@@ -61,7 +61,7 @@ Feature: base64url/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 6827
+      gas_used: 13307
       answer:
         has_more: false
         variables: ["X"]

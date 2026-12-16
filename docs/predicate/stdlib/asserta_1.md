@@ -47,7 +47,7 @@ assert_fact, father(X, Y).
 
 ```  yaml
 height: 42
-gas_used: 3982
+gas_used: 4020
 answer:
   has_more: false
   variables: ["X", "Y"]
@@ -83,7 +83,7 @@ asserta(parent(john, alice)).
 
 ```  yaml
 height: 42
-gas_used: 3950
+gas_used: 3979
 answer:
   has_more: false
   results:
@@ -120,7 +120,7 @@ assert_fact, parent(X, alice).
 
 ```  yaml
 height: 42
-gas_used: 4037
+gas_used: 4080
 answer:
   has_more: false
   variables: ["X"]
@@ -163,7 +163,7 @@ counter(InitialValue), increment_counter, increment_counter, counter(Incremented
 
 ```  yaml
 height: 42
-gas_used: 4308
+gas_used: 4463
 answer:
   has_more: false
   variables: ["InitialValue", "IncrementedValue", "DecrementedValue"]

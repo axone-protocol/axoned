@@ -22,7 +22,7 @@ Feature: eddsa_verify/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 235116
+      gas_used: 374359
       answer:
         has_more: false
         variables: ["Verified"]
@@ -53,7 +53,7 @@ Feature: eddsa_verify/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 241520
+      gas_used: 385271
       answer:
         has_more: false
         variables: ["Verified"]
@@ -83,7 +83,7 @@ Feature: eddsa_verify/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 235084
+      gas_used: 374308
       answer:
         has_more: false
         variables:
@@ -108,7 +108,7 @@ Feature: eddsa_verify/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4809
+      gas_used: 9322
       answer:
         has_more: false
         variables:
@@ -133,7 +133,7 @@ Feature: eddsa_verify/4
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4567
+      gas_used: 8953
       answer:
         has_more: false
         variables:

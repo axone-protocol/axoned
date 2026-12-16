@@ -13,7 +13,7 @@ Feature: string_bytes/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4392
+      gas_used: 4667
       answer:
         has_more: false
         variables: ["Bytes"]
@@ -33,7 +33,7 @@ Feature: string_bytes/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4574
+      gas_used: 5156
       answer:
         has_more: false
         variables: ["String"]
@@ -53,7 +53,7 @@ Feature: string_bytes/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5217
+      gas_used: 6257
       answer:
         has_more: false
         variables: ["Bytes"]
@@ -73,7 +73,7 @@ Feature: string_bytes/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5223
+      gas_used: 6274
       answer:
         has_more: false
         variables: ["Bytes"]
@@ -91,7 +91,7 @@ Feature: string_bytes/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4827
+      gas_used: 5731
       answer:
         has_more: false
         variables: ["String", "Bytes"]

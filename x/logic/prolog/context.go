@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"context"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 
 	coreheader "cosmossdk.io/core/header"
 

@@ -60,7 +60,7 @@ json_prolog('{"foo":"bar","ok":true}', Term).
 
 ```  yaml
 height: 42
-gas_used: 12208
+gas_used: 20242
 answer:
   has_more: false
   variables: ["Term"]
@@ -88,7 +88,7 @@ json_prolog(Json, json([foo=bar,ok= @(true)])).
 
 ```  yaml
 height: 42
-gas_used: 11061
+gas_used: 17099
 answer:
   has_more: false
   variables: ["Json"]
@@ -116,7 +116,7 @@ json_prolog('', Term).
 
 ```  yaml
 height: 42
-gas_used: 6624
+gas_used: 10602
 answer:
   has_more: false
   variables: ["Term"]

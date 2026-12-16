@@ -80,7 +80,7 @@ bank_spendable_balances('axone1ffd5wx65l407yvm478cxzlgygw07h79sw4jwpa', Balances
 
 ```  yaml
 height: 42
-gas_used: 9163
+gas_used: 17191
 answer:
   has_more: false
   variables: ["Balances"]
@@ -118,7 +118,7 @@ bank_spendable_balances('axone1wze8mn5nsgl9qrgazq6a92fvh7m5e6ps372aep', Balances
 
 ```  yaml
 height: 42
-gas_used: 8924
+gas_used: 16790
 answer:
   has_more: false
   variables: ["Balances"]
@@ -162,7 +162,7 @@ spendable_has_coin('axone1ffd5wx65l407yvm478cxzlgygw07h79sw4jwpa', uaxone, Amoun
 
 ```  yaml
 height: 42
-gas_used: 9396
+gas_used: 17498
 answer:
   has_more: false
   variables: ["Amount"]
@@ -195,7 +195,7 @@ bank_spendable_balances(Address, Balances).
 
 ```  yaml
 height: 42
-gas_used: 4476
+gas_used: 10472
 answer:
   has_more: false
   variables: ["Address", "Balances"]
@@ -226,7 +226,7 @@ bank_spendable_balances('invalid_address', Balances).
 
 ```  yaml
 height: 42
-gas_used: 9275
+gas_used: 17469
 answer:
   has_more: false
   variables: ["Balances"]
@@ -257,7 +257,7 @@ bank_spendable_balances(42, _).
 
 ```  yaml
 height: 42
-gas_used: 4823
+gas_used: 11038
 answer:
   has_more: false
   results:

@@ -13,7 +13,7 @@ Feature: open/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 3953
+      gas_used: 3975
       answer:
         has_more: false
         variables:

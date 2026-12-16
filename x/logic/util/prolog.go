@@ -3,17 +3,17 @@ package util
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 
-	"github.com/axone-protocol/prolog/v3"
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4"
+	"github.com/axone-protocol/prolog/v4/engine"
 	"github.com/samber/lo"
 
 	errorsmod "cosmossdk.io/errors"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
 
+	"github.com/axone-protocol/axoned/v15/x/logic/meter"
 	"github.com/axone-protocol/axoned/v15/x/logic/types"
 )
 
@@ -21,23 +21,18 @@ const (
 	defaultEnvCap = uint64(50)
 )
 
-var (
-	errMessageVar      = engine.NewVariable()
-	errResourceVar     = engine.NewVariable()
-	errContextVar      = engine.NewVariable()
-	errPanicError      = engine.Atom("error").Apply(engine.AtomPanicError.Apply(errMessageVar))
-	errMeterLimitError = engine.Atom("error").Apply(engine.Atom("resource_error").Apply(errResourceVar), errContextVar)
-)
-
 // QueryInterpreter interprets a query and returns the solutions up to the given limit.
-//
-//nolint:nestif
 func QueryInterpreter(
 	ctx context.Context, i *prolog.Interpreter, query string, solutionsLimit uint64,
-) (*types.Answer, error) {
+) (_ *types.Answer, err error) {
+	defer RecoverVariableLimit(&err)
+
 	p := engine.NewParser(&i.VM, strings.NewReader(query))
 	t, err := p.Term()
 	if err != nil {
+		if limitErr := queryLimitError(ctx, err); limitErr != nil {
+			return nil, limitErr
+		}
 		return nil, errorsmod.Wrapf(types.ErrInvalidArgument, "error executing query: %v", err.Error())
 	}
 
@@ -52,40 +47,29 @@ func QueryInterpreter(
 		return engine.Bool(count > solutionsLimit)
 	}, env).Force(ctx)
 
+	if limitErr := queryLimitError(ctx, callErr); limitErr != nil {
+		return nil, limitErr
+	}
+
 	vars := parsedVarsToVars(p.Vars)
-	results, err := envsToResults(envs, p.Vars, i)
+	results, err := envsToResults(ctx, envs, p.Vars, i)
 	if err != nil {
+		if limitErr := queryLimitError(ctx, err); limitErr != nil {
+			return nil, limitErr
+		}
 		return nil, errorsmod.Wrapf(types.ErrInvalidArgument, "error executing query: %v", err.Error())
 	}
 
-	if callErr != nil {
-		if err := AsLimitExceededError(ctx, callErr); err != nil {
-			return nil, err
+	switch {
+	case callErr == nil:
+	case uint64(len(results)) >= solutionsLimit:
+		// The error belongs to the look-ahead and counts as one more solution.
+		count++
+	default:
+		if limitErr := queryGasError(ctx, callErr); limitErr != nil {
+			return nil, limitErr
 		}
-
-		if uint64(len(results)) < solutionsLimit {
-			// error is not part of the look-ahead and should be included in the solutions
-			if err := func() error {
-				defer func() {
-					_ = recover()
-				}()
-				sdkCtx := sdk.UnwrapSDKContext(ctx)
-				if sdkCtx.GasMeter().IsOutOfGas() {
-					return errorsmod.Wrapf(
-						types.ErrLimitExceeded, "out of gas: %s <%s> (%d/%d)",
-						types.ModuleName, callErr.Error(), sdkCtx.GasMeter().GasConsumed(), sdkCtx.GasMeter().Limit(),
-					)
-				}
-				return nil
-			}(); err != nil {
-				return nil, err
-			}
-
-			results = append(results, types.Result{Error: callErr.Error()})
-		} else {
-			// error is part of the look-ahead, so let's consider that there's one more solution
-			count++
-		}
+		results = append(results, types.Result{Error: callErr.Error()})
 	}
 
 	return &types.Answer{
@@ -95,13 +79,35 @@ func QueryInterpreter(
 	}, nil
 }
 
+func queryLimitError(ctx context.Context, err error) error {
+	if budget, ok := ctx.Value(types.VMMeterContextKey).(*meter.VMMeter); ok {
+		if limitErr := budget.Err(); limitErr != nil {
+			return limitErr
+		}
+	}
+	return AsLimitExceededError(err)
+}
+
+func queryGasError(ctx context.Context, callErr error) error {
+	sdkCtx, ok := ctx.(sdk.Context)
+	if !ok {
+		sdkCtx, ok = ctx.Value(sdk.SdkContextKey).(sdk.Context)
+	}
+	if ok && sdkCtx.GasMeter().IsOutOfGas() {
+		return meter.OutOfGasError(sdkCtx.GasMeter(), callErr.Error())
+	}
+	return nil
+}
+
 func parsedVarsToVars(vars []engine.ParsedVariable) []string {
 	return lo.Map(vars, func(v engine.ParsedVariable, _ int) string {
 		return v.Name.String()
 	})
 }
 
-func envsToResults(envs []*engine.Env, vars []engine.ParsedVariable, i *prolog.Interpreter) ([]types.Result, error) {
+func envsToResults(
+	ctx context.Context, envs []*engine.Env, vars []engine.ParsedVariable, i *prolog.Interpreter,
+) ([]types.Result, error) {
 	results := make([]types.Result, 0, len(envs))
 	for _, rEnv := range envs {
 		substitutions := make([]types.Substitution, 0, len(vars))
@@ -111,7 +117,7 @@ func envsToResults(envs []*engine.Env, vars []engine.ParsedVariable, i *prolog.I
 				continue
 			}
 
-			substitution, err := scanExpression(i, v, rEnv)
+			substitution, err := scanExpression(ctx, i, v, rEnv)
 			if err != nil {
 				return results, err
 			}
@@ -122,18 +128,17 @@ func envsToResults(envs []*engine.Env, vars []engine.ParsedVariable, i *prolog.I
 	return results, nil
 }
 
-func scanExpression(i *prolog.Interpreter, v engine.ParsedVariable, rEnv *engine.Env) (types.Substitution, error) {
-	var expression prolog.TermString
-	err := expression.Scan(&i.VM, v.Variable, rEnv)
-	if err != nil {
+func scanExpression(ctx context.Context, i *prolog.Interpreter, v engine.ParsedVariable, env *engine.Env) (types.Substitution, error) {
+	var expression strings.Builder
+	stream := i.NewOutputTextStream(&expression)
+	options := engine.List(engine.NewAtom("quoted").Apply(engine.NewAtom("true")))
+	write := engine.Delay(func(context.Context) *engine.Promise {
+		return engine.WriteTerm(&i.VM, stream, v.Variable, options, engine.Success, env)
+	})
+	if _, err := write.Force(ctx); err != nil {
 		return types.Substitution{}, err
 	}
-	substitution := types.Substitution{
-		Variable:   v.Name.String(),
-		Expression: string(expression),
-	}
-
-	return substitution, nil
+	return types.Substitution{Variable: v.Name.String(), Expression: expression.String()}, nil
 }
 
 // isBound returns true if the given parsed variable is bound in the given environment.
@@ -143,21 +148,19 @@ func isBound(v engine.ParsedVariable, env *engine.Env) bool {
 	return !ok
 }
 
-// isPanicError returns the panic error message if the given term is a panic_error.
-func isPanicError(term engine.Term) (string, bool) {
-	var env *engine.Env
-	if env, ok := env.Unify(term, errPanicError); ok {
-		return fmt.Sprintf("%s", env.Resolve(errMessageVar)), true
-	}
+// RecoverVariableLimit converts the VM's synchronous parser/compiler panic into a module error.
+func RecoverVariableLimit(err *error) {
+	if r := recover(); r != nil {
+		if cause, ok := r.(error); !ok || !errors.Is(cause, engine.ErrMaxVariables) {
+			panic(r)
+		}
 
-	return "", false
+		*err = errorsmod.Wrap(types.ErrLimitExceeded, engine.ErrMaxVariables.Error())
+	}
 }
 
-// AsLimitExceededError rewrites VM metering exceptions into module limit exceeded errors.
-func AsLimitExceededError(ctx context.Context, err error) error {
-	if err == nil {
-		return nil
-	}
+// AsLimitExceededError preserves module limit errors and normalizes legacy VM panic exceptions.
+func AsLimitExceededError(err error) error {
 	if errors.Is(err, types.ErrLimitExceeded) {
 		return err
 	}
@@ -167,45 +170,17 @@ func AsLimitExceededError(ctx context.Context, err error) error {
 		return nil
 	}
 
-	if descriptor, ok := isMeterLimitError(ex.Term()); ok {
-		sdkCtx := sdk.UnwrapSDKContext(ctx)
-		return errorsmod.Wrapf(
-			types.ErrLimitExceeded, "out of gas: %s <%s> (%d/%d)",
-			types.ModuleName, descriptor, sdkCtx.GasMeter().GasConsumed(), sdkCtx.GasMeter().Limit(),
-		)
+	// Prolog can throw resource_error/1 itself. Only the host meter can report an actual metering refusal.
+	term, ok := ex.Term().(engine.Compound)
+	if !ok || term.Functor() != engine.Atom("error") || term.Arity() != 1 {
+		return nil
 	}
-
-	if message, ok := isPanicError(ex.Term()); ok {
-		return errorsmod.Wrapf(types.ErrLimitExceeded, "%s", message)
+	panicTerm, ok := term.Arg(0).(engine.Compound)
+	if !ok || panicTerm.Functor() != engine.AtomPanicError || panicTerm.Arity() != 1 {
+		return nil
 	}
-
+	if message, ok := panicTerm.Arg(0).(engine.Atom); ok {
+		return errorsmod.Wrap(types.ErrLimitExceeded, message.String())
+	}
 	return nil
-}
-
-func isMeterLimitError(term engine.Term) (string, bool) {
-	var env *engine.Env
-	if env, ok := env.Unify(term, errMeterLimitError); ok {
-		return meterDescriptor(fmt.Sprintf("%s", env.Resolve(errResourceVar)))
-	}
-
-	return "", false
-}
-
-func meterDescriptor(resource string) (string, bool) {
-	switch strings.ToLower(resource) {
-	case "instruction":
-		return "Instruction", true
-	case "arith_node":
-		return "ArithNode", true
-	case "compare_step":
-		return "CompareStep", true
-	case "copy_node":
-		return "CopyNode", true
-	case "list_cell":
-		return "ListCell", true
-	case "unify_step":
-		return "UnifyStep", true
-	default:
-		return "", false
-	}
 }

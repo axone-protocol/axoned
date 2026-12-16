@@ -4,14 +4,15 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 
 	. "github.com/smartystreets/goconvey/convey"
 )
 
 func TestAssertIsGround(t *testing.T) {
-	X := engine.NewVariable()
-	Y := engine.NewVariable()
+	var vm engine.VM
+	X := vm.NewVariable()
+	Y := vm.NewVariable()
 	foo := engine.NewAtom("foo")
 	fortyTwo := engine.Integer(42)
 
@@ -44,22 +45,22 @@ func TestAssertIsGround(t *testing.T) {
 			{
 				name:     "a variable",
 				term:     Y,
-				expected: engine.InstantiationError(engine.NewEnv()),
+				expected: engine.InstantiationError(vm.NewEnv()),
 			},
 			{
 				name:     "a list containing a variable",
 				term:     engine.List(foo, X, Y, fortyTwo),
-				expected: engine.InstantiationError(engine.NewEnv()),
+				expected: engine.InstantiationError(vm.NewEnv()),
 			},
 			{
 				name:     "a compound containing a variable",
 				term:     foo.Apply(X, foo.Apply(X, Y, fortyTwo)),
-				expected: engine.InstantiationError(engine.NewEnv()),
+				expected: engine.InstantiationError(vm.NewEnv()),
 			},
 		}
 
 		Convey("and an environment", func() {
-			env, _ := engine.NewEnv().Unify(X, engine.NewAtom("x"))
+			env, _ := vm.NewEnv().Unify(X, engine.NewAtom("x"))
 			for nc, tc := range cases {
 				Convey(
 					fmt.Sprintf("Given the test case %s (#%d)", tc.name, nc), func() {
@@ -82,7 +83,8 @@ func TestAssertIsGround(t *testing.T) {
 }
 
 func TestAssertKeyValue(t *testing.T) {
-	X := engine.NewVariable()
+	var vm engine.VM
+	X := vm.NewVariable()
 
 	Convey("Given a test cases", t, func() {
 		cases := []struct {
@@ -117,12 +119,12 @@ func TestAssertKeyValue(t *testing.T) {
 			},
 			{
 				name:      "a key-value pair with unbounded variable key",
-				term:      AtomKeyValue.Apply(engine.NewVariable(), StringToAtom("value")),
+				term:      AtomKeyValue.Apply(vm.NewVariable(), StringToAtom("value")),
 				wantError: fmt.Errorf("error(instantiation_error,root)"),
 			},
 			{
 				name:      "a key-value pair with unbounded variable value",
-				term:      AtomKeyValue.Apply(StringToAtom("key"), engine.NewVariable()),
+				term:      AtomKeyValue.Apply(StringToAtom("key"), vm.NewVariable()),
 				wantError: fmt.Errorf("error(instantiation_error,root)"),
 			},
 			{
@@ -153,7 +155,7 @@ func TestAssertKeyValue(t *testing.T) {
 		}
 
 		Convey("and an environment", func() {
-			env, _ := engine.NewEnv().Unify(X, engine.NewAtom("x"))
+			env, _ := vm.NewEnv().Unify(X, engine.NewAtom("x"))
 			for nc, tc := range cases {
 				Convey(
 					fmt.Sprintf("Given the test case %s (#%d)", tc.name, nc), func() {

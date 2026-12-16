@@ -69,7 +69,7 @@ did_components(
 
 ```  yaml
 height: 42
-gas_used: 11932
+gas_used: 20143
 answer:
   has_more: false
   variables: ["Method", "MethodSpecificId", "Path", "Query", "Fragment"]
@@ -105,7 +105,7 @@ did_components(DID, did(example, '123456', '/foo/bar', 'versionId=1', test)).
 
 ```  yaml
 height: 42
-gas_used: 10814
+gas_used: 18632
 answer:
   has_more: false
   variables: ["DID"]
@@ -133,7 +133,7 @@ did_components(foo, Parsed).
 
 ```  yaml
 height: 42
-gas_used: 4315
+gas_used: 9580
 answer:
   has_more: false
   variables: ["Parsed"]
@@ -159,7 +159,7 @@ did_components(DID, did(example, '123456', 'path with/space', _, _)).
 
 ```  yaml
 height: 42
-gas_used: 6391
+gas_used: 12673
 answer:
   has_more: false
   variables: ["DID"]

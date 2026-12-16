@@ -14,7 +14,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 6235
+      gas_used: 10904
       answer:
         has_more: false
         variables: ["Decoded"]
@@ -37,7 +37,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 6337
+      gas_used: 10551
       answer:
         has_more: false
         variables: ["Encoded"]
@@ -59,7 +59,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 9272
+      gas_used: 14738
       answer:
         has_more: false
         variables: ["Encoded"]
@@ -81,7 +81,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 7755
+      gas_used: 12568
       answer:
         has_more: false
         variables: ["Encoded"]
@@ -103,7 +103,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 7904
+      gas_used: 12794
       answer:
         has_more: false
         variables: ["Encoded"]
@@ -125,7 +125,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 7743
+      gas_used: 12550
       answer:
         has_more: false
         variables: ["Encoded"]
@@ -147,7 +147,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 10638
+      gas_used: 17735
       answer:
         has_more: false
         variables: ["Decoded"]
@@ -169,7 +169,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4106
+      gas_used: 7161
       answer:
         has_more: false
         variables: ["Decoded"]
@@ -189,7 +189,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4100
+      gas_used: 7149
       answer:
         has_more: false
         variables: ["Component"]
@@ -209,7 +209,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4582
+      gas_used: 7939
       answer:
         has_more: false
         results:
@@ -228,7 +228,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4658
+      gas_used: 8088
       answer:
         has_more: false
         variables: ["Decoded"]
@@ -248,7 +248,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 6354
+      gas_used: 10566
       answer:
         has_more: false
       """
@@ -265,7 +265,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5299
+      gas_used: 9009
       answer:
         has_more: false
       """
@@ -282,7 +282,7 @@ Feature: uri_encoded/3
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5907
+      gas_used: 9788
       answer:
         has_more: false
         variables: ["Decoded"]

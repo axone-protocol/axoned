@@ -53,7 +53,7 @@ Result = ok.
 
 ```  yaml
 height: 42
-gas_used: 4824
+gas_used: 6147
 answer:
   has_more: false
   variables: ["Result"]
@@ -88,7 +88,7 @@ Result = ok.
 
 ```  yaml
 height: 42
-gas_used: 4142
+gas_used: 5057
 answer:
   has_more: false
   variables: ["Result"]
@@ -122,7 +122,7 @@ has_type(between(1, 3), 2.5).
 
 ```  yaml
 height: 42
-gas_used: 4111
+gas_used: 5006
 answer:
   has_more: false
   results:
@@ -153,7 +153,7 @@ Result = ok.
 
 ```  yaml
 height: 42
-gas_used: 4175
+gas_used: 5098
 answer:
   has_more: false
   variables: ["Result"]
@@ -187,7 +187,7 @@ has_type(integer, hello).
 
 ```  yaml
 height: 42
-gas_used: 4017
+gas_used: 4869
 answer:
   has_more: false
   results:

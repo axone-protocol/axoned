@@ -38,7 +38,7 @@ string_bytes('aé', Bytes, utf8).
 
 ```  yaml
 height: 42
-gas_used: 4392
+gas_used: 4667
 answer:
   has_more: false
   variables: ["Bytes"]

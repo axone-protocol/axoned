@@ -50,7 +50,7 @@ hex_bytes('501ACE', Bytes).
 
 ```  yaml
 height: 42
-gas_used: 4929
+gas_used: 9448
 answer:
   has_more: false
   variables: ["Bytes"]
@@ -78,7 +78,7 @@ hex_bytes(Hex, [80,26,206]).
 
 ```  yaml
 height: 42
-gas_used: 8173
+gas_used: 14527
 answer:
   has_more: false
   variables: ["Hex"]

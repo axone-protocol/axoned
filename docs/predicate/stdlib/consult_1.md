@@ -41,7 +41,7 @@ member(Who, [alice,bob]).
 
 ```  yaml
 height: 42
-gas_used: 4013
+gas_used: 4240
 answer:
   has_more: true
   variables: ["Who"]
@@ -78,7 +78,7 @@ current_predicate(header_info/1).
 
 ```  yaml
 height: 42
-gas_used: 5020
+gas_used: 10806
 answer:
   has_more: false
   variables:
@@ -110,7 +110,7 @@ member_lib(Who).
 
 ```  yaml
 height: 42
-gas_used: 14072
+gas_used: 14099
 answer:
   has_more: false
   variables: ["Who"]
@@ -137,7 +137,7 @@ consult('/v1/var/lib/logic/users/axone15mefcxeleeefp2ga8yrax9tdzw7jkecjxeg7st/pr
 
 ```  yaml
 height: 42
-gas_used: 5219
+gas_used: 5236
 answer:
   has_more: false
   results:

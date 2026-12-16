@@ -14,7 +14,7 @@ Feature: hex_bytes/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4929
+      gas_used: 9448
       answer:
         has_more: false
         variables: ["Bytes"]
@@ -37,7 +37,7 @@ Feature: hex_bytes/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 8173
+      gas_used: 14527
       answer:
         has_more: false
         variables: ["Hex"]
@@ -59,7 +59,7 @@ Feature: hex_bytes/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4622
+      gas_used: 9158
       answer:
         has_more: false
         variables: ["Bytes"]
@@ -79,7 +79,7 @@ Feature: hex_bytes/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4845
+      gas_used: 9325
       answer:
         has_more: false
         variables: ["Bytes"]

@@ -67,7 +67,7 @@ valid_secp256r1(Verified).
 
 ```  yaml
 height: 42
-gas_used: 245814
+gas_used: 392825
 answer:
   has_more: false
   variables: ["Verified"]
@@ -105,7 +105,7 @@ valid_secp256k1(Verified).
 
 ```  yaml
 height: 42
-gas_used: 250258
+gas_used: 399670
 answer:
   has_more: false
   variables: ["Verified"]
@@ -149,7 +149,7 @@ Verified = true.
 
 ```  yaml
 height: 42
-gas_used: 492764
+gas_used: 785390
 answer:
   has_more: false
   variables: ["Verified"]
@@ -186,7 +186,7 @@ invalid_secp256r1.
 
 ```  yaml
 height: 42
-gas_used: 245782
+gas_used: 392774
 answer:
   has_more: false
   variables:
@@ -218,7 +218,7 @@ unsupported_ecdsa.
 
 ```  yaml
 height: 42
-gas_used: 4841
+gas_used: 9370
 answer:
   has_more: false
   variables:

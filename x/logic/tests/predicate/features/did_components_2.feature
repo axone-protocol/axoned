@@ -18,7 +18,7 @@ Feature: did_components/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 11932
+      gas_used: 20143
       answer:
         has_more: false
         variables: ["Method", "MethodSpecificId", "Path", "Query", "Fragment"]
@@ -49,7 +49,7 @@ Feature: did_components/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 10814
+      gas_used: 18632
       answer:
         has_more: false
         variables: ["DID"]
@@ -78,7 +78,7 @@ Feature: did_components/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 7396
+      gas_used: 13888
       answer:
         has_more: false
         variables: ["Query", "Fragment", "Status"]
@@ -113,7 +113,7 @@ Feature: did_components/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 7190
+      gas_used: 13605
       answer:
         has_more: false
         variables: ["Method", "MethodSpecificId", "Status"]
@@ -140,7 +140,7 @@ Feature: did_components/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 4315
+      gas_used: 9580
       answer:
         has_more: false
         variables: ["Parsed"]
@@ -161,7 +161,7 @@ Feature: did_components/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 6391
+      gas_used: 12673
       answer:
         has_more: false
         variables: ["DID"]
@@ -181,7 +181,7 @@ Feature: did_components/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5087
+      gas_used: 10803
       answer:
         has_more: false
         variables: ["DID"]
@@ -201,7 +201,7 @@ Feature: did_components/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 5977
+      gas_used: 12027
       answer:
         has_more: false
         variables: ["DID"]
@@ -221,7 +221,7 @@ Feature: did_components/2
     Then the answer we get is:
       """ yaml
       height: 42
-      gas_used: 7221
+      gas_used: 13750
       answer:
         has_more: false
         variables: ["DID"]

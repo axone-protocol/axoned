@@ -8,7 +8,7 @@ import (
 	"os"
 	"unicode/utf8"
 
-	"github.com/axone-protocol/prolog/v3/engine"
+	"github.com/axone-protocol/prolog/v4/engine"
 
 	storetypes "github.com/cosmos/cosmos-sdk/store/v2/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -17,6 +17,7 @@ import (
 	"github.com/axone-protocol/axoned/v15/x/logic/fs/internal/iface"
 	"github.com/axone-protocol/axoned/v15/x/logic/fs/internal/pathutil"
 	"github.com/axone-protocol/axoned/v15/x/logic/fs/internal/prologterm"
+	"github.com/axone-protocol/axoned/v15/x/logic/meter"
 	"github.com/axone-protocol/axoned/v15/x/logic/prolog"
 	"github.com/axone-protocol/axoned/v15/x/logic/types"
 )
@@ -90,12 +91,16 @@ func (f *vfs) OpenFile(name string, flag int, _ fs.FileMode) (fs.File, error) {
 
 	sdkCtx := sdk.UnwrapSDKContext(f.ctx)
 	ioCoeff := ioCoeffFromContext(f.ctx)
+	budget, ok := f.ctx.Value(types.VMMeterContextKey).(*meter.VMMeter)
+	if !ok {
+		budget = meter.NewVMMeter(sdkCtx.GasMeter(), 1, 1, 1, nil)
+	}
 	return devfile.New(
 		devfile.WithPath(name),
 		devfile.WithModTime(prolog.ResolveHeaderInfo(sdkCtx).Time),
 		devfile.WithMaxRequestBytes(maxRequestBytes),
 		devfile.WithMaxResponseBytes(maxResponseBytes),
-		devfile.WithCommit(makeCommitFunc(codec)),
+		devfile.WithCommit(makeCommitFunc(codec, budget)),
 		devfile.WithTransferHook(func(_ devfile.TransferDirection, n int) {
 			consumeTransferredIOGas(sdkCtx.GasMeter(), n, ioCoeff)
 		}),
@@ -103,14 +108,17 @@ func (f *vfs) OpenFile(name string, flag int, _ fs.FileMode) (fs.File, error) {
 }
 
 // makeCommitFunc creates a closure that captures the codec for request processing.
-func makeCommitFunc(codec Codec) func(io.Reader, io.Writer) error {
+func makeCommitFunc(codec Codec, budget *meter.VMMeter) func(io.Reader, io.Writer) error {
 	return func(reader io.Reader, writer io.Writer) error {
 		request, err := io.ReadAll(reader)
 		if err != nil {
 			return err
 		}
 
-		responseTerm := handleRequest(codec, request)
+		responseTerm := handleRequest(codec, request, budget.Charge)
+		if err := budget.Err(); err != nil {
+			return err
+		}
 		responseBytes, err := prologterm.Render(responseTerm, true)
 		if err != nil {
 			return err
@@ -149,7 +157,7 @@ func makeCommitFunc(codec Codec) func(io.Reader, io.Writer) error {
 //
 // Any malformed request is mapped to the explicit protocol response term
 // error(invalid_request), rather than escaping as a Go error.
-func handleRequest(codec Codec, request []byte) engine.Term {
+func handleRequest(codec Codec, request []byte, charge engine.MeterFunc) engine.Term {
 	command, payload, ok := splitRequestCommand(request)
 	if !ok {
 		return errInvalidRequest
@@ -157,9 +165,9 @@ func handleRequest(codec Codec, request []byte) engine.Term {
 
 	switch string(command) {
 	case requestCommandDecode:
-		return codec.Decode(payload)
+		return codec.Decode(payload, charge)
 	case requestCommandEncode:
-		return codec.Encode(payload)
+		return codec.Encode(payload, charge)
 	default:
 		return errInvalidRequest
 	}

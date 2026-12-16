@@ -69,7 +69,7 @@ base64_encoded('Hello World', X, []).
 
 ```  yaml
 height: 42
-gas_used: 9406
+gas_used: 17678
 answer:
   has_more: false
   variables: ["X"]
@@ -97,7 +97,7 @@ base64_encoded('Hello World', X, [as(atom)]).
 
 ```  yaml
 height: 42
-gas_used: 4407
+gas_used: 9223
 answer:
   has_more: false
   variables: ["X"]
@@ -128,7 +128,7 @@ base64_encoded('Hello World', X, [padding(false)]).
 
 ```  yaml
 height: 42
-gas_used: 9982
+gas_used: 18639
 answer:
   has_more: false
   variables: ["X"]
@@ -161,7 +161,7 @@ base64_encoded('<<???>>', UrlSafe, [charset(url)]).
 
 ```  yaml
 height: 42
-gas_used: 13251
+gas_used: 24100
 answer:
   has_more: false
   variables: ["Classic", "UrlSafe"]
@@ -195,7 +195,7 @@ base64_encoded(X, 'SGVsbG8gV29ybGQ=', []).
 
 ```  yaml
 height: 42
-gas_used: 11090
+gas_used: 21289
 answer:
   has_more: false
   variables: ["X"]
@@ -227,7 +227,7 @@ base64_encoded(X, 'SGVsbG8gV29ybGQ=', [padding(true), charset(classic)]).
 
 ```  yaml
 height: 42
-gas_used: 12032
+gas_used: 22824
 answer:
   has_more: false
   variables: ["X"]
@@ -256,7 +256,7 @@ base64_encoded('café', X, [encoding('iso-8859-1')]).
 
 ```  yaml
 height: 42
-gas_used: 8279
+gas_used: 15891
 answer:
   has_more: false
   variables: ["X"]
@@ -285,7 +285,7 @@ base64_encoded('Hello World', X, [charset(bad)]).
 
 ```  yaml
 height: 42
-gas_used: 4439
+gas_used: 9230
 answer:
   has_more: false
   variables: ["X"]
@@ -313,7 +313,7 @@ base64_encoded('Hello World', X, [padding(bad)]).
 
 ```  yaml
 height: 42
-gas_used: 4770
+gas_used: 9764
 answer:
   has_more: false
   variables: ["X"]
@@ -340,7 +340,7 @@ base64_encoded('Hello World', X, [as(bad)]).
 
 ```  yaml
 height: 42
-gas_used: 4406
+gas_used: 9222
 answer:
   has_more: false
   variables: ["X"]
@@ -368,7 +368,7 @@ base64_encoded(X, 'SGVsbG8gV29ybGQ=', [encoding(unknown)]).
 
 ```  yaml
 height: 42
-gas_used: 11778
+gas_used: 22459
 answer:
   has_more: false
   variables: ["X"]
@@ -396,7 +396,7 @@ base64_encoded(X, 'SGVsbG8gV29ybGQ=', [encoding(bad, 'very bad')]).
 
 ```  yaml
 height: 42
-gas_used: 4439
+gas_used: 9279
 answer:
   has_more: false
   variables: ["X"]
@@ -424,7 +424,7 @@ base64_encoded('Hello World', X, [chatset(classic)]).
 
 ```  yaml
 height: 42
-gas_used: 4415
+gas_used: 9231
 answer:
   has_more: false
   variables: ["X"]
